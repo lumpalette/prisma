@@ -7,8 +7,8 @@ internal sealed class DeviceState
 {
     private readonly ulong[] _digital;
     private readonly float[] _analog;
-    private readonly Vector2[][] _accumulator; // Indexed by [clock_type][source]
-    private readonly Vector2[][] _accumulatorSnapshot; // Indexed the same as above.
+    private readonly Vector2[] _accumulator;
+    private readonly Vector2[] _accumulatorSnapshot;
 
     public int DigitalCount { get; }
     public int AnalogCount { get; }
@@ -22,15 +22,8 @@ internal sealed class DeviceState
 
         _digital = new ulong[(digitalCount + 63) >> 6];
         _analog = new float[analogCount];
-
-        _accumulator = new Vector2[(int)ClockType.Max][];
-        _accumulatorSnapshot = new Vector2[(int)ClockType.Max][];
-
-        for (var i = 0; i < (int)ClockType.Max; i++)
-        {
-            _accumulator[i] = new Vector2[accumulatorCount];
-            _accumulatorSnapshot[i] = new Vector2[accumulatorCount];
-        }
+        _accumulator = new Vector2[accumulatorCount];
+        _accumulatorSnapshot = new Vector2[accumulatorCount];
     }
 
     public bool ReadDigital(int index)
@@ -86,7 +79,7 @@ internal sealed class DeviceState
         return true;
     }
 
-    // Adds a quantity to the specified accumulator for all clock types, returns true if delta is not (0,0).
+    // Adds a quantity to the specified accumulator, returns true if delta is not (0,0).
     public bool Accumulate(int index, Vector2 delta)
     {
         ValidateAccumulatorIndex(index);
@@ -96,30 +89,23 @@ internal sealed class DeviceState
             return false;
         }
 
-        for (var i = 0; i < (int)ClockType.Max; i++)
-        {
-            _accumulator[i][index] += delta;
-        }
-
+        _accumulator[index] += delta;
         return true;
     }
 
-    public Vector2 ReadAccumulator(int index, ClockType clock)
+    public Vector2 ReadAccumulator(int index)
     {
         ValidateAccumulatorIndex(index);
-        return _accumulatorSnapshot[(int)clock][index];
+        return _accumulatorSnapshot[index];
     }
 
-    // Takes a snapshot of all accumulators of the specified type of clock and resets them.
-    public void SnapshotAccumulators(ClockType clock)
+    // Takes a snapshot of all accumulators and resets them.
+    public void SnapshotAccumulators()
     {
-        var accum = _accumulator[(int)clock];
-        var snaps = _accumulatorSnapshot[(int)clock];
-
         for (var i = 0; i < AccumulatorCount; i++)
         {
-            snaps[i] = accum[i];
-            accum[i] = Vector2.Zero;
+            _accumulatorSnapshot[i] = _accumulator[i];
+            _accumulator[i] = Vector2.Zero;
         }
     }
 
@@ -127,12 +113,8 @@ internal sealed class DeviceState
     {
         Array.Clear(_digital);
         Array.Clear(_analog);
-
-        for (var i = 0; i < (int)ClockType.Max; i++)
-        {
-            Array.Clear(_accumulator[i]);
-            Array.Clear(_accumulatorSnapshot[i]);
-        }
+        Array.Clear(_accumulator);
+        Array.Clear(_accumulatorSnapshot);
     }
 
     private void ValidateDigitalIndex(int index)
