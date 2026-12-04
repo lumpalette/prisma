@@ -22,8 +22,9 @@ internal sealed class DeviceState
 
         _digital = new ulong[(digitalCount + 63) >> 6];
         _analog = new float[analogCount];
-        _accumulator = new Vector2[2][];
-        _accumulatorSnapshot = new Vector2[2][];
+
+        _accumulator = new Vector2[(int)ClockType.Max][];
+        _accumulatorSnapshot = new Vector2[(int)ClockType.Max][];
 
         for (var i = 0; i < (int)ClockType.Max; i++)
         {
@@ -71,7 +72,7 @@ internal sealed class DeviceState
         return _analog[index];
     }
 
-    // Sets the value in [0,1] of the specified analog source and returns true if it changed.
+    // Sets the value of the specified analog source and returns true if it changed.
     public bool WriteAnalog(int index, float value)
     {
         ValidateAnalogIndex(index);
@@ -115,7 +116,7 @@ internal sealed class DeviceState
         var accum = _accumulator[(int)clock];
         var snaps = _accumulatorSnapshot[(int)clock];
 
-        for (var i = 0; i < (int)ClockType.Max; i++)
+        for (var i = 0; i < AccumulatorCount; i++)
         {
             snaps[i] = accum[i];
             accum[i] = Vector2.Zero;
@@ -142,7 +143,7 @@ internal sealed class DeviceState
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, DigitalCount);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, DigitalCount);
     }
 
     private void ValidateAnalogIndex(int index)
@@ -153,7 +154,7 @@ internal sealed class DeviceState
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, AnalogCount);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, AnalogCount);
     }
 
     private void ValidateAccumulatorIndex(int index)
@@ -164,6 +165,6 @@ internal sealed class DeviceState
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, AccumulatorCount);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, AccumulatorCount);
     }
 }
