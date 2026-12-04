@@ -32,7 +32,7 @@ internal sealed class DeviceState
         return (_digital[index >> 6] & (1UL << index)) != 0;
     }
 
-    // Sets the state of the specified digital source and returns true if it changed.
+    // Sets the state of the specified digital control and returns true if it changed.
     public bool WriteDigital(int index, bool value)
     {
         ValidateDigitalIndex(index);
@@ -65,7 +65,7 @@ internal sealed class DeviceState
         return _analog[index];
     }
 
-    // Sets the value of the specified analog source and returns true if it changed.
+    // Sets the value of the specified analog control and returns true if it changed.
     public bool WriteAnalog(int index, float value)
     {
         ValidateAnalogIndex(index);
@@ -121,7 +121,7 @@ internal sealed class DeviceState
     {
         if (DigitalCount == 0)
         {
-            throw new InvalidOperationException("The device does not define any digital source.");
+            throw new InvalidOperationException("The device does not define any digital control.");
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -132,7 +132,7 @@ internal sealed class DeviceState
     {
         if (AnalogCount == 0)
         {
-            throw new InvalidOperationException("The device does not define any analog source.");
+            throw new InvalidOperationException("The device does not define any analog control.");
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -143,7 +143,7 @@ internal sealed class DeviceState
     {
         if (AccumulatorCount == 0)
         {
-            throw new InvalidOperationException("The device does not define any accumulator source.");
+            throw new InvalidOperationException("The device does not define any accumulator control.");
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(index);
