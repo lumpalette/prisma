@@ -13,7 +13,7 @@ public sealed class Keyboard : InputDevice
     private const int PageSize = 256;
 
     /// <summary>
-    /// Creates a new <see cref="Keyboard"/> object with an assigned unique ID.
+    /// Creates a new <see cref="Keyboard"/> object with a unique ID assigned.
     /// </summary>
     public Keyboard() : base(PageSize * 2, 0, 0)
     {

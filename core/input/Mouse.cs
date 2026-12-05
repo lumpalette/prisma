@@ -22,7 +22,7 @@ public sealed class Mouse : InputDevice
     private const int MaxAccumulatorCount = 3;
 
     /// <summary>
-    /// Creates a new <see cref="Mouse"/> object with an assigned unique ID.
+    /// Creates a new <see cref="Mouse"/> object with a unique ID assigned.
     /// </summary>
     public Mouse() : base(MaxButtonCount, MaxAnalogCount, MaxAccumulatorCount)
     {
