@@ -28,14 +28,14 @@ internal sealed class DeviceState
 
     public bool ReadDigital(int index)
     {
-        ValidateDigitalIndex(index);
+        ValidateIndex(index, DigitalCount, "digital");
         return (_digital[index >> 6] & (1UL << index)) != 0;
     }
 
-    // Sets the state of the specified digital control and returns true if it changed.
+    // Returns true if the state of the control changed.
     public bool WriteDigital(int index, bool value)
     {
-        ValidateDigitalIndex(index);
+        ValidateIndex(index, DigitalCount, "digital");
 
         var word = index >> 6;
         var bit = 1UL << index;
@@ -61,14 +61,14 @@ internal sealed class DeviceState
 
     public float ReadAnalog(int index)
     {
-        ValidateAnalogIndex(index);
+        ValidateIndex(index, AnalogCount, "analog");
         return _analog[index];
     }
 
-    // Sets the value of the specified analog control and returns true if it changed.
+    // Returns true if the state of the control changed.
     public bool WriteAnalog(int index, float value)
     {
-        ValidateAnalogIndex(index);
+        ValidateIndex(index, AnalogCount, "analog");
 
         if (Mathf.IsEqualApprox(_analog[index], value))
         {
@@ -79,12 +79,12 @@ internal sealed class DeviceState
         return true;
     }
 
-    // Adds a quantity to the specified accumulator, returns true if delta is not (0,0).
+    // Returns true if delta is not (0,0).
     public bool Accumulate(int index, Vector2 delta)
     {
-        ValidateAccumulatorIndex(index);
+        ValidateIndex(index, AccumulatorCount, "accumulator");
 
-        if (delta.IsEqualApprox(Vector2.Zero))
+        if (delta.IsZeroApprox())
         {
             return false;
         }
@@ -93,13 +93,14 @@ internal sealed class DeviceState
         return true;
     }
 
+    // Reads from the accumulated delta captured at the last snapshot.
     public Vector2 ReadAccumulator(int index)
     {
-        ValidateAccumulatorIndex(index);
+        ValidateIndex(index, AccumulatorCount, "accumulator");
         return _accumulatorSnapshot[index];
     }
 
-    // Takes a snapshot of all accumulators and resets them.
+    // Takes a snapshot of all accumulator controls and resets them.
     public void SnapshotAccumulators()
     {
         for (var i = 0; i < AccumulatorCount; i++)
@@ -117,36 +118,14 @@ internal sealed class DeviceState
         Array.Clear(_accumulatorSnapshot);
     }
 
-    private void ValidateDigitalIndex(int index)
+    private static void ValidateIndex(int index, int count, string controlType)
     {
-        if (DigitalCount == 0)
+        if (count == 0)
         {
-            throw new InvalidOperationException("The device does not define any digital control.");
+            throw new InvalidOperationException($"The device does not define any {controlType} control.");
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, DigitalCount);
-    }
-
-    private void ValidateAnalogIndex(int index)
-    {
-        if (AnalogCount == 0)
-        {
-            throw new InvalidOperationException("The device does not define any analog control.");
-        }
-
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, AnalogCount);
-    }
-
-    private void ValidateAccumulatorIndex(int index)
-    {
-        if (AccumulatorCount == 0)
-        {
-            throw new InvalidOperationException("The device does not define any accumulator control.");
-        }
-
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, AccumulatorCount);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, count);
     }
 }
