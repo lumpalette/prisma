@@ -40,7 +40,7 @@ public abstract class InputDevice
         }
     } = true;
 
-    // Holds the current state of the device, directly modified by the device itself and the input manager.
+    // It is internal because it is modified by the device itself and the input manager.
     internal DeviceState State { get; }
 
     /// <summary>

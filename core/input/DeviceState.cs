@@ -3,6 +3,7 @@ using System;
 
 namespace Prisma.Core.Input;
 
+// A memory block that describes the state of the controls of an input device.
 internal sealed class DeviceState
 {
     private readonly ulong[] _digital;
@@ -16,26 +17,30 @@ internal sealed class DeviceState
 
     public DeviceState(int digitalCount, int analogCount, int accumulatorCount)
     {
-        DigitalCount = digitalCount;
-        AnalogCount = analogCount;
-        AccumulatorCount = accumulatorCount;
+        ArgumentOutOfRangeException.ThrowIfNegative(digitalCount);
+        ArgumentOutOfRangeException.ThrowIfNegative(analogCount);
+        ArgumentOutOfRangeException.ThrowIfNegative(accumulatorCount);
 
         _digital = new ulong[(digitalCount + 63) >> 6];
         _analog = new float[analogCount];
         _accumulator = new Vector2[accumulatorCount];
         _accumulatorSnapshot = new Vector2[accumulatorCount];
+
+        DigitalCount = digitalCount;
+        AnalogCount = analogCount;
+        AccumulatorCount = accumulatorCount;
     }
 
     public bool ReadDigital(int index)
     {
-        ValidateIndex(index, DigitalCount, "digital");
+        ValidateIndex(index, DigitalCount);
         return (_digital[index >> 6] & (1UL << index)) != 0;
     }
 
     // Returns true if the state of the control changed.
     public bool WriteDigital(int index, bool value)
     {
-        ValidateIndex(index, DigitalCount, "digital");
+        ValidateIndex(index, DigitalCount);
 
         var word = index >> 6;
         var bit = 1UL << index;
@@ -61,14 +66,14 @@ internal sealed class DeviceState
 
     public float ReadAnalog(int index)
     {
-        ValidateIndex(index, AnalogCount, "analog");
+        ValidateIndex(index, AnalogCount);
         return _analog[index];
     }
 
     // Returns true if the state of the control changed.
     public bool WriteAnalog(int index, float value)
     {
-        ValidateIndex(index, AnalogCount, "analog");
+        ValidateIndex(index, AnalogCount);
 
         if (Mathf.IsEqualApprox(_analog[index], value))
         {
@@ -82,7 +87,7 @@ internal sealed class DeviceState
     // Returns true if delta is not (0,0).
     public bool Accumulate(int index, Vector2 delta)
     {
-        ValidateIndex(index, AccumulatorCount, "accumulator");
+        ValidateIndex(index, AccumulatorCount);
 
         if (delta.IsZeroApprox())
         {
@@ -96,7 +101,7 @@ internal sealed class DeviceState
     // Reads from the accumulated delta captured at the last snapshot.
     public Vector2 ReadAccumulator(int index)
     {
-        ValidateIndex(index, AccumulatorCount, "accumulator");
+        ValidateIndex(index, AccumulatorCount);
         return _accumulatorSnapshot[index];
     }
 
@@ -118,13 +123,8 @@ internal sealed class DeviceState
         Array.Clear(_accumulatorSnapshot);
     }
 
-    private static void ValidateIndex(int index, int count, string controlType)
+    private static void ValidateIndex(int index, int count)
     {
-        if (count == 0)
-        {
-            throw new InvalidOperationException($"The device does not define any {controlType} control.");
-        }
-
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, count);
     }
