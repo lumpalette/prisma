@@ -10,19 +10,15 @@ public sealed partial class InputManager
     public void EnterTree(SceneTree tree)
     {
         tree.ProcessFrame += Update;
-
-        var root = tree.Root;
-        root.WindowInput += RouteEvent;
-        root.FocusExited += ResetDevices;
+        tree.Root.WindowInput += RouteEvent;
+        tree.Root.FocusExited += ResetDevices;
     }
 
     public void ExitTree(SceneTree tree)
     {
         tree.ProcessFrame -= Update;
-
-        var root = tree.Root;
-        root.WindowInput -= RouteEvent;
-        root.FocusExited -= ResetDevices;
+        tree.Root.WindowInput -= RouteEvent;
+        tree.Root.FocusExited -= ResetDevices;
     }
 
     private void RouteEvent(InputEvent @event)

@@ -1,5 +1,6 @@
 using Godot;
 using Prisma.Core.Input;
+using System;
 
 namespace Prisma;
 
@@ -12,28 +13,48 @@ public sealed partial class Game : Node
 
     private static Game? s_instance;
 
+    /// <summary>
+    /// Gets access to the input system interface.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown if the <see cref="Game"/> autoload is not in the scene tree.
+    /// </exception>
+    public static InputManager Input => GetInstance()._input;
+
     /// <inheritdoc/>
     public override void _EnterTree()
     {
+        if (s_instance is not null)
+        {
+            QueueFree();
+            return;
+        }
+
         _input.EnterTree(GetTree());
+
+        s_instance = this;
     }
 
     /// <inheritdoc/>
     public override void _ExitTree()
     {
+        if (s_instance != this)
+        {
+            return;
+        }
+
         _input.ExitTree(GetTree());
+
+        s_instance = null;
     }
 
-    /// <inheritdoc/>
-    public override void _Ready()
+    private static Game GetInstance()
     {
         if (s_instance is null)
         {
-            s_instance = this;
+            throw new InvalidOperationException("The game systems are unavailable because the Game autoload is not in the scene tree.");
         }
-        else
-        {
-            QueueFree();
-        }
+
+        return s_instance;
     }
 }
