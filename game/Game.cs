@@ -30,7 +30,7 @@ public sealed partial class Game : Node
             return;
         }
 
-        _input.EnterTree(GetTree());
+        _input.Attach(GetTree());
 
         s_instance = this;
     }
@@ -43,7 +43,7 @@ public sealed partial class Game : Node
             return;
         }
 
-        _input.ExitTree(GetTree());
+        _input.Detach(GetTree());
 
         s_instance = null;
     }
