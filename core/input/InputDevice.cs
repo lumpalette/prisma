@@ -9,12 +9,12 @@ public abstract class InputDevice
 {
     private static int s_nextId;
 
-    /// <summary>
-    /// Creates a new <see cref="InputDevice"/> object with a unique device ID assigned.
-    /// </summary>
-    protected InputDevice()
+    // Called from concrete device types.
+    internal InputDevice(int digitalCount, int analogCount, int accumulatorCount)
     {
-        Id = Interlocked.Increment(ref s_nextId); // qué tal si mejor borro todo y ya alv.
+        // qué tal si mejor borro todo y ya alv mmmm
+        Id = Interlocked.Increment(ref s_nextId);
+        State = new DeviceState(digitalCount, analogCount, accumulatorCount);
     }
 
     /// <summary>
@@ -40,8 +40,11 @@ public abstract class InputDevice
         }
     } = true;
 
+    // Holds the current state of the device, directly modified by the device itself and the input manager.
+    internal DeviceState State { get; }
+
     /// <summary>
     /// Resets the state of the device.
     /// </summary>
-    public abstract void Reset();
+    public virtual void Reset() => State.Reset();
 }
