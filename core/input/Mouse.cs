@@ -67,9 +67,9 @@ public sealed class Mouse : InputDevice
     }
 
     // Returns true when the button is valid and its state actually changes.
-    internal bool Press(MouseButton button) => SetButtonState(button, true);
+    internal bool PressButton(MouseButton button) => SetButtonState(button, true);
 
-    internal bool Release(MouseButton button) => SetButtonState(button, false);
+    internal bool ReleaseButton(MouseButton button) => SetButtonState(button, false);
 
     // Returns true if the wheel button corresponds to an actual wheel.
     internal bool AddScroll(MouseButton wheel, float factor)
@@ -110,7 +110,7 @@ public sealed class Mouse : InputDevice
         or MouseButton.WheelLeft
         or MouseButton.WheelRight;
 
-    // Converts a mouse button constant into its numerical value. Returns -1 if the button is invalid.
+    // Converts a mouse button constant into its numerical value. Returns -1 if the button is invalid or a wheel.
     private static int ButtonToIndex(MouseButton button)
     {
         if (button == MouseButton.None || IsButtonWheel(button))

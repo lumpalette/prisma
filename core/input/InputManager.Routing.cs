@@ -32,7 +32,7 @@ public partial class InputManager
         }
         else
         {
-            changed = button.Pressed ? Mouse.Press(button.ButtonIndex) : Mouse.Release(button.ButtonIndex);
+            changed = button.Pressed ? Mouse.PressButton(button.ButtonIndex) : Mouse.ReleaseButton(button.ButtonIndex);
         }
     }
 
