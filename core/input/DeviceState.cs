@@ -17,10 +17,6 @@ internal sealed class DeviceState
 
     public DeviceState(int digitalCount, int analogCount, int accumulatorCount)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(digitalCount);
-        ArgumentOutOfRangeException.ThrowIfNegative(analogCount);
-        ArgumentOutOfRangeException.ThrowIfNegative(accumulatorCount);
-
         _digital = new ulong[(digitalCount + 63) >> 6];
         _analog = new float[analogCount];
         _accumulator = new Vector2[accumulatorCount];
@@ -31,17 +27,11 @@ internal sealed class DeviceState
         AccumulatorCount = accumulatorCount;
     }
 
-    public bool ReadDigital(int index)
-    {
-        ValidateIndex(index, DigitalCount);
-        return (_digital[index >> 6] & (1UL << index)) != 0;
-    }
+    public bool ReadDigital(int index) => (_digital[index >> 6] & (1UL << index)) != 0;
 
     // Returns true if the state of the control changed.
     public bool WriteDigital(int index, bool value)
     {
-        ValidateIndex(index, DigitalCount);
-
         var word = index >> 6;
         var bit = 1UL << index;
 
@@ -64,17 +54,11 @@ internal sealed class DeviceState
         return true;
     }
 
-    public float ReadAnalog(int index)
-    {
-        ValidateIndex(index, AnalogCount);
-        return _analog[index];
-    }
+    public float ReadAnalog(int index) => _analog[index];
 
     // Returns true if the state of the control changed.
     public bool WriteAnalog(int index, float value)
     {
-        ValidateIndex(index, AnalogCount);
-
         if (Mathf.IsEqualApprox(_analog[index], value))
         {
             return false;
@@ -87,8 +71,6 @@ internal sealed class DeviceState
     // Returns true if delta is not (0,0).
     public bool Accumulate(int index, Vector2 delta)
     {
-        ValidateIndex(index, AccumulatorCount);
-
         if (delta.IsZeroApprox())
         {
             return false;
@@ -99,11 +81,7 @@ internal sealed class DeviceState
     }
 
     // Reads from the accumulated delta captured at the last snapshot.
-    public Vector2 ReadAccumulator(int index)
-    {
-        ValidateIndex(index, AccumulatorCount);
-        return _accumulatorSnapshot[index];
-    }
+    public Vector2 ReadAccumulator(int index) => _accumulatorSnapshot[index];
 
     // Takes a snapshot of all accumulator controls and resets them.
     public void SnapshotAccumulators()
@@ -121,11 +99,5 @@ internal sealed class DeviceState
         Array.Clear(_analog);
         Array.Clear(_accumulator);
         Array.Clear(_accumulatorSnapshot);
-    }
-
-    private static void ValidateIndex(int index, int count)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, count);
     }
 }
