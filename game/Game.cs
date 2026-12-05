@@ -43,7 +43,7 @@ public sealed partial class Game : Node
             return;
         }
 
-        _input.Detach(GetTree());
+        _input.Detach();
 
         s_instance = null;
     }
