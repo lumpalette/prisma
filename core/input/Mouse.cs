@@ -52,6 +52,20 @@ public sealed class Mouse : InputDevice
     /// </summary>
     public Vector2 Scroll => State.ReadAccumulator(ScrollIndex);
 
+    /// <summary>
+    /// Determines whether the specified <see cref="MouseButton"/> is currently pressed.
+    /// </summary>
+    /// <param name="button">The button to query.</param>
+    /// <returns><see langword="true"/> if the button is pressed; otherwise, <see langword="false"/>.</returns>
+    /// <remarks>
+    /// Always returns <see langword="false"/> for mouse wheels and invalid buttons.
+    /// </remarks>
+    public bool IsButtonPressed(MouseButton button)
+    {
+        var index = ButtonToIndex(button);
+        return index >= 0 && State.ReadDigital(index);
+    }
+
     // Returns true when the button is valid and its state actually changes.
     internal bool Press(MouseButton button) => SetButtonState(button, true);
 
