@@ -5,10 +5,11 @@ namespace Prisma.Core.Input;
 
 public sealed partial class InputManager
 {
-    private readonly Keyboard _keyboard = new();
-    private readonly Mouse _mouse = new();
-
     private SceneTree? _tree;
+
+    public Keyboard Keyboard { get; } = new();
+
+    public Mouse Mouse { get; } = new();
 
     public void Attach(SceneTree tree)
     {
@@ -57,12 +58,12 @@ public sealed partial class InputManager
 
     private void Update()
     {
-        _mouse.State.SnapshotAccumulators();
+        Mouse.State.SnapshotAccumulators();
     }
 
     private void ResetDevices()
     {
-        _keyboard.Reset();
-        _mouse.Reset();
+        Keyboard.Reset();
+        Mouse.Reset();
     }
 }

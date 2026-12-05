@@ -6,12 +6,12 @@ public partial class InputManager
 {
     private void RouteKeyEvent(InputEventKey key)
     {
-        if (!_keyboard.IsEnabled || key.Echo)
+        if (!Keyboard.IsEnabled || key.Echo)
         {
             return;
         }
 
-        if (key.Pressed ? _keyboard.Press(key.PhysicalKeycode) : _keyboard.Release(key.PhysicalKeycode))
+        if (key.Pressed ? Keyboard.Press(key.PhysicalKeycode) : Keyboard.Release(key.PhysicalKeycode))
         {
 
         }
@@ -19,31 +19,31 @@ public partial class InputManager
 
     private void RouteMouseButtonEvent(InputEventMouseButton button)
     {
-        if (!_mouse.IsEnabled)
+        if (!Mouse.IsEnabled)
         {
             return;
         }
 
         bool changed;
 
-        if (Mouse.IsButtonWheel(button.ButtonIndex))
+        if (Input.Mouse.IsButtonWheel(button.ButtonIndex))
         {
-            changed = button.Pressed && _mouse.AddScroll(button.ButtonIndex, button.Factor);
+            changed = button.Pressed && Mouse.AddScroll(button.ButtonIndex, button.Factor);
         }
         else
         {
-            changed = button.Pressed ? _mouse.Press(button.ButtonIndex) : _mouse.Release(button.ButtonIndex);
+            changed = button.Pressed ? Mouse.Press(button.ButtonIndex) : Mouse.Release(button.ButtonIndex);
         }
     }
 
     private void RouteMouseMotionEvent(InputEventMouseMotion motion)
     {
-        if (!_mouse.IsEnabled)
+        if (!Mouse.IsEnabled)
         {
             return;
         }
 
-        if (_mouse.Move(motion.Position, motion.Relative, motion.ScreenRelative))
+        if (Mouse.Move(motion.Position, motion.Relative, motion.ScreenRelative))
         {
 
         }
