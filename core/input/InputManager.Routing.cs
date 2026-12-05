@@ -24,9 +24,16 @@ public partial class InputManager
             return;
         }
 
-        var changed = Mouse.IsButtonWheel(button.ButtonIndex)
-            ? button.Pressed && _mouse.AddScroll(button.ButtonIndex, button.Factor)
-            : button.Pressed ? _mouse.Press(button.ButtonIndex) : _mouse.Release(button.ButtonIndex);
+        bool changed;
+
+        if (Mouse.IsButtonWheel(button.ButtonIndex))
+        {
+            changed = button.Pressed && _mouse.AddScroll(button.ButtonIndex, button.Factor);
+        }
+        else
+        {
+            changed = button.Pressed ? _mouse.Press(button.ButtonIndex) : _mouse.Release(button.ButtonIndex);
+        }
     }
 
     private void RouteMouseMotionEvent(InputEventMouseMotion motion)
