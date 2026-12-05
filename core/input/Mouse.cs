@@ -52,33 +52,13 @@ public sealed class Mouse : InputDevice
     /// </summary>
     public Vector2 Scroll => State.ReadAccumulator(ScrollIndex);
 
-    /// <summary>
-    /// Sets the state of the specified button as pressed.
-    /// </summary>
-    /// <param name="button">The button to press.</param>
-    /// <returns>
-    /// <see langword="true"/> if the state of the button changed; otherwise, <see langword="false"/>.
-    /// </returns>
-    public bool Press(MouseButton button) => SetButtonState(button, true);
+    // Returns true when the button is valid and its state actually changes.
+    internal bool Press(MouseButton button) => SetButtonState(button, true);
 
-    /// <summary>
-    /// Sets the state of the specified button as released.
-    /// </summary>
-    /// <param name="button">The button to release.</param>
-    /// <returns>
-    /// <see langword="true"/> if the state of the button changed; otherwise, <see langword="false"/>.
-    /// </returns>
-    public bool Release(MouseButton button) => SetButtonState(button, false);
+    internal bool Release(MouseButton button) => SetButtonState(button, false);
 
-    /// <summary>
-    /// Scrolls the mouse wheel in the specified direction by a specific amount.
-    /// </summary>
-    /// <param name="wheel">The direction of the wheel scroll.</param>
-    /// <param name="factor">The amount of scroll to add.</param>
-    /// <returns>
-    /// <see langword="true"/> if the wheel scrolled by a non-zero amount; otherwise, <see langword="false"/>.
-    /// </returns>
-    public bool AddScroll(MouseButton wheel, float factor)
+    // Returns true if the wheel button corresponds to an actual wheel.
+    internal bool AddScroll(MouseButton wheel, float factor)
     {
         var direction = GetWheelDirection(wheel);
 
@@ -90,16 +70,8 @@ public sealed class Mouse : InputDevice
         return State.Accumulate(ScrollIndex, direction * (factor > 0.0F ? factor : 1.0F));
     }
 
-    /// <summary>
-    /// Updates the cursor position and adds to the movement accumulated in this frame.
-    /// </summary>
-    /// <param name="position">The cursor position, in viewport coordinates.</param>
-    /// <param name="delta">The displacement since the previous event, in viewport coordinates.</param>
-    /// <param name="screenDelta">The displacement since the previous event, in screen coordinates.</param>
-    /// <returns>
-    /// <see langword="true"/> if the position or accumulated movement changed; otherwise, <see langword="false"/>.
-    /// </returns>
-    public bool Move(Vector2 position, Vector2 delta, Vector2 screenDelta)
+    // Returns true if the cursor position or accumulated movement changed.
+    internal bool Move(Vector2 position, Vector2 delta, Vector2 screenDelta)
     {
         var moved = false;
 
@@ -115,17 +87,16 @@ public sealed class Mouse : InputDevice
     private bool SetButtonState(MouseButton button, bool state)
     {
         var index = ButtonToIndex(button);
-        return index > 0 && State.WriteDigital(index, state);
+        return index >= 0 && State.WriteDigital(index, state);
     }
 
-    // Returns true if the specified button corresponds to one of the mouse wheel constants.
     internal static bool IsButtonWheel(MouseButton wheel)
         => wheel is MouseButton.WheelUp
         or MouseButton.WheelDown
         or MouseButton.WheelLeft
         or MouseButton.WheelRight;
 
-    // Converts the specified button into a digital control index.
+    // Converts a mouse button constant into its numerical value. Returns -1 if the button is invalid.
     private static int ButtonToIndex(MouseButton button)
     {
         if (button == MouseButton.None || IsButtonWheel(button))
@@ -137,7 +108,7 @@ public sealed class Mouse : InputDevice
         return index < MaxButtonCount ? index : -1;
     }
 
-    // Gets the direction of the wheel as a 2D vector. Uses the rendering coordinate system, where up = (0,-1).
+    // Gets the wheel direction using the rendering coordinate system.
     private static Vector2 GetWheelDirection(MouseButton wheel) => wheel switch
     {
         MouseButton.WheelUp => Vector2.Down,
