@@ -33,7 +33,13 @@ public sealed partial class Game : Node
     // The class is instantiated through the autload mechanism of Godot.
     private Game()
     {
-        s_instance ??= this;
+        if (s_instance is not null)
+        {
+            QueueFree();
+            return;
+        }
+
+        s_instance = this;
     }
 
     /// <inheritdoc/>
