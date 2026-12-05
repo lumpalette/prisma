@@ -1,11 +1,6 @@
 [gd_scene format=3 uid="uid://bbmiov8q8poqg"]
 
 [ext_resource type="Script" uid="uid://c64gxdowea7xq" path="res://game/Game.cs" id="1_23swt"]
-[ext_resource type="Script" uid="uid://c7a6ci2031g1j" path="res://core/input/InputManagerImpl.cs" id="2_vasa2"]
 
-[node name="Game" type="Node" unique_id=445330286 node_paths=PackedStringArray("_input")]
+[node name="Game" type="Node" unique_id=445330286]
 script = ExtResource("1_23swt")
-_input = NodePath("Input")
-
-[node name="Input" type="Node" parent="." unique_id=1305617231]
-script = ExtResource("2_vasa2")

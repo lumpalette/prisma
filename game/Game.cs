@@ -1,6 +1,5 @@
 using Godot;
 using Prisma.Core.Input;
-using System;
 
 namespace Prisma;
 
@@ -9,29 +8,12 @@ namespace Prisma;
 /// </summary>
 public sealed partial class Game : Node
 {
+    private readonly InputManager _input = new();
+
     private static Game? s_instance;
 
-    [Export]
-    private InputManagerImpl? _input;
-
-    /// <summary>
-    /// Gets access to the input system interface.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">Thrown if the game is not running.</exception>
-    public static IInputManager Input => GetInstance()._input!;
-
-    private static Game GetInstance()
-    {
-        if (s_instance is null)
-        {
-            throw new InvalidOperationException("Cannot access the game systems while the game is not running.");
-        }
-
-        return s_instance;
-    }
-
-    // The class is instantiated through the autload mechanism of Godot.
-    private Game()
+    /// <inheritdoc/>
+    public override void _Ready()
     {
         if (s_instance is not null)
         {
@@ -40,14 +22,25 @@ public sealed partial class Game : Node
         }
 
         s_instance = this;
+
+        ProcessMode = ProcessModeEnum.Always;
+        ProcessPriority = int.MinValue;
     }
 
     /// <inheritdoc/>
-    public override void _Ready()
+    public override void _Input(InputEvent @event) => _input.RouteEvent(@event);
+
+    /// <inheritdoc/>
+    public override void _Notification(int what)
     {
-        if (_input is null)
+        switch ((long)what)
         {
-            throw new InvalidOperationException("The input system is not initialized.");
+            case NotificationApplicationFocusOut:
+                _input.ResetDevices();
+                break;
         }
     }
+
+    /// <inheritdoc/>
+    public override void _Process(double delta) => _input.Update();
 }
