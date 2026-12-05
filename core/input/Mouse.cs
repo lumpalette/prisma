@@ -108,7 +108,7 @@ public sealed class Mouse : InputDevice
         return index < MaxButtonCount ? index : -1;
     }
 
-    // Gets the wheel direction using the rendering coordinate system.
+    // Gets the wheel direction, defining the up direction as (0,1).
     private static Vector2 GetWheelDirection(MouseButton wheel) => wheel switch
     {
         MouseButton.WheelUp => Vector2.Down,
