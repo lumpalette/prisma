@@ -60,7 +60,9 @@ public sealed class Joypad : InputDevice
     /// Determines whether the specified joypad button is currently pressed.
     /// </summary>
     /// <param name="button">Identifier for the button to query.</param>
-    /// <returns><see langword="true"/> if the button is pressed; otherwise, <see langword="false"/>.</returns>
+    /// <returns>
+    /// <see langword="true"/> if the button is currently pressed; otherwise, <see langword="false"/>.
+    /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown if the <paramref name="button"/> does not correspond to a real button.
     /// </exception>
