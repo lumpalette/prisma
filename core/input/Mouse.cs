@@ -49,7 +49,7 @@ public sealed class Mouse : InputDevice
     public Vector2 ScreenDelta => State.ReadAccumulator(ScreenDeltaIndex);
 
     /// <summary>
-    /// Gets the wheel movement accumulated during the current frame, in notches.
+    /// Gets the wheel movement accumulated during the current frame, in notches. The up direction = (0,1).
     /// </summary>
     public Vector2 Scroll => State.ReadAccumulator(ScrollIndex);
 
@@ -105,13 +105,13 @@ public sealed class Mouse : InputDevice
     internal static bool IsButtonValid(MouseButton button)
         => button is > MouseButton.None and < (MouseButton)MaxDigitalCount;
 
-    // Gets the direction of the specified mouse wheel, where up = (0,-1).
+    // Gets the direction of the specified mouse wheel, where up = (0,1).
     internal static Vector2 GetWheelDirection(MouseButton wheel)
     {
         return wheel switch
         {
-            MouseButton.WheelUp => Vector2.Up,
-            MouseButton.WheelDown => Vector2.Down,
+            MouseButton.WheelUp => Vector2.Down,
+            MouseButton.WheelDown => Vector2.Up,
             MouseButton.WheelLeft => Vector2.Left,
             MouseButton.WheelRight => Vector2.Right,
             _ => Vector2.Zero,
