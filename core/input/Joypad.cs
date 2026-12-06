@@ -43,7 +43,7 @@ public sealed class Joypad : InputDevice
     /// <summary>
     /// Gets the direction of the D-Pad, where the up direction = (0,-1).
     /// </summary>
-    public Vector2I DPad
+    public Vector2I Dpad
     {
         get
         {
