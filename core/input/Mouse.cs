@@ -49,7 +49,7 @@ public sealed class Mouse : InputDevice
     public Vector2 ScreenDelta => State.ReadAccumulator(ScreenDeltaIndex);
 
     /// <summary>
-    /// Gets the wheel movement accumulated during the current frame, in notches. The up direction = (0,1).
+    /// Gets the wheel movement accumulated during the current frame, in notches. The up direction = (0,-1).
     /// </summary>
     public Vector2 Scroll => State.ReadAccumulator(ScrollIndex);
 
