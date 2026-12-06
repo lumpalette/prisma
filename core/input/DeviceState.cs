@@ -56,7 +56,7 @@ internal sealed class DeviceState
 
     public float ReadAnalog(int index) => _analog[index];
 
-    // Returns true if the state of the control changed.
+    // Returns true if the value of the control changed.
     public bool WriteAnalog(int index, float value)
     {
         if (Mathf.IsEqualApprox(_analog[index], value))

@@ -1,4 +1,5 @@
 using Godot;
+using System;
 
 namespace Prisma.Core.Input;
 
@@ -11,11 +12,14 @@ public sealed class Keyboard : InputDevice
     // state in DeviceState, two pages of 256 keys each are defined to separate printable keys from special keys; keys
     // with modifiers applied are not stored.
     private const int PageSize = 256;
+    private const int PrintablePage = 0;
+    private const int SpecialPage = PageSize;
+    private const int MaxDigitalCount = PageSize * 2;
 
     /// <summary>
     /// Creates a new <see cref="Keyboard"/> object with a unique ID assigned.
     /// </summary>
-    public Keyboard() : base(PageSize * 2, 0, 0)
+    public Keyboard() : base(MaxDigitalCount, 0, 0)
     {
     }
 
@@ -24,50 +28,55 @@ public sealed class Keyboard : InputDevice
     /// </summary>
     /// <param name="key">The key to get its state.</param>
     /// <returns><see langword="true"/> if the key is pressed; otherwise, <see langword="false"/>.</returns>
-    /// <remarks>
-    /// Always returns <see langword="false"/> for invalid keys or keys with modifiers applied.
-    /// </remarks>
+    /// <exception cref="ArgumentException">Thrown if the <paramref name="key"/> has modifiers applied.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown if the <paramref name="key"/> does not correspond to a valid key.
+    /// </exception>
     public bool this[Key key]
     {
         get
         {
-            var index = KeyToIndex(key);
-            return index >= 0 && State.ReadDigital(index);
+            if (!HasModifiers(key))
+            {
+                throw new ArgumentException($"Cannot query keys that have modifiers applied ('{key}').");
+            }
+
+            if (!IsMappable(key))
+            {
+                throw new ArgumentOutOfRangeException(nameof(key), key, $"Unknown or unsupported key.");
+            }
+
+            return State.ReadDigital(KeyToIndex(key));
         }
     }
 
-    // Returns true when the key is valid and its state actually changes.
-    internal bool Press(Key key) => SetState(key, true);
+    // Returns true when the key state actually changes.
+    internal bool Press(Key key) => State.WriteDigital(KeyToIndex(key), true);
 
-    internal bool Release(Key key) => SetState(key, false);
+    internal bool Release(Key key) => State.WriteDigital(KeyToIndex(key), false);
 
-    private bool SetState(Key key, bool state)
+    internal static bool HasModifiers(Key key) => ((long)key & ~(long)KeyModifierMask.CodeMask) != 0;
+
+    // Determines whether the specified key can be mapped to any of the pages.
+    internal static bool IsMappable(Key key)
     {
-        var index = KeyToIndex(key);
-        return index >= 0 && State.WriteDigital(index, state);
+        if (HasModifiers(key))
+        {
+            return false;
+        }
+
+        return GetKeyPageOffset(key) is > 0 and < PageSize;
     }
 
-    // Maps a key to a unique index within its corresponding page. Returns -1 for invalid keys or keys with modifiers.
+    // Gets the page offset of the specified key. Only valid if the key is mappable.
+    private static int GetKeyPageOffset(Key key) => (int)key & ~(int)Key.Special;
+
+    // Maps a key to a unique index within the page it belongs to.
     private static int KeyToIndex(Key key)
     {
         var code = (long)key;
+        var page = (code & (long)Key.Special) != 0 ? SpecialPage : PrintablePage;
 
-        if (code == 0L || (code & ~(long)KeyModifierMask.CodeMask) != 0)
-        {
-            return -1;
-        }
-
-        var special = (code & (long)Key.Special) != 0;
-        var offset = code & ~(long)Key.Special;
-
-        if (offset > PageSize - 1)
-        {
-            return -1;
-        }
-
-        const int PrintablePage = 0;
-        const int SpecialPage = PageSize;
-
-        return (special ? SpecialPage : PrintablePage) + (int)offset;
+        return page + GetKeyPageOffset(key);
     }
 }

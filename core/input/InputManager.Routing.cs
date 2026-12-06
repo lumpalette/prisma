@@ -11,10 +11,15 @@ public partial class InputManager
             return;
         }
 
-        if (key.Pressed ? Keyboard.Press(key.PhysicalKeycode) : Keyboard.Release(key.PhysicalKeycode))
+        if (!Keyboard.IsMappable(key.PhysicalKeycode))
         {
-
+#if DEBUG
+            GD.PushWarning($"InputManager: Received unknown keyboard key ({key.PhysicalKeycode}).");
+#endif
+            return;
         }
+
+        var changed = key.Pressed ? Keyboard.Press(key.PhysicalKeycode) : Keyboard.Release(key.PhysicalKeycode);
     }
 
     private void RouteMouseButtonEvent(InputEventMouseButton button)
@@ -26,13 +31,30 @@ public partial class InputManager
 
         bool changed;
 
-        if (Input.Mouse.IsButtonWheel(button.ButtonIndex))
+        if (Mouse.IsButtonWheel(button.ButtonIndex))
         {
-            changed = button.Pressed && Mouse.AddScroll(button.ButtonIndex, button.Factor);
+            // Every wheel scroll produces a press and release event, so we ignore the second one.
+            if (!button.Pressed)
+            {
+                return;
+            }
+
+            var factor = (button.Factor > 0.0F) ? button.Factor : 1.0F;
+            var direction = Mouse.GetWheelDirection(button.ButtonIndex);
+
+            changed = Mouse.AddScroll(direction * factor);
+        }
+        else if (Mouse.IsButtonValid(button.ButtonIndex))
+        {
+            changed = button.Pressed ? Mouse.PressButton(button.ButtonIndex) : Mouse.ReleaseButton(button.ButtonIndex);
         }
         else
         {
-            changed = button.Pressed ? Mouse.PressButton(button.ButtonIndex) : Mouse.ReleaseButton(button.ButtonIndex);
+            // Something went very wrong, but we can probably ignore it? :P
+#if DEBUG
+            GD.PushWarning($"InputManager: Received unknown mouse button ({button.ButtonIndex}).");
+#endif
+            return;
         }
     }
 

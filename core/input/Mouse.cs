@@ -1,4 +1,5 @@
 using Godot;
+using System;
 
 namespace Prisma.Core.Input;
 
@@ -8,7 +9,7 @@ namespace Prisma.Core.Input;
 public sealed class Mouse : InputDevice
 {
     // Digital controls (only buttons).
-    private const int MaxButtonCount = 10;
+    private const int MaxDigitalCount = 10;
 
     // Analog controls.
     private const int PositionXIndex = 0;
@@ -24,7 +25,7 @@ public sealed class Mouse : InputDevice
     /// <summary>
     /// Creates a new <see cref="Mouse"/> object with a unique ID assigned.
     /// </summary>
-    public Mouse() : base(MaxButtonCount, MaxAnalogCount, MaxAccumulatorCount)
+    public Mouse() : base(MaxDigitalCount, MaxAnalogCount, MaxAccumulatorCount)
     {
     }
 
@@ -53,36 +54,36 @@ public sealed class Mouse : InputDevice
     public Vector2 Scroll => State.ReadAccumulator(ScrollIndex);
 
     /// <summary>
-    /// Determines whether the specified <see cref="MouseButton"/> is currently pressed.
+    /// Determines whether the specified mouse button is currently pressed.
     /// </summary>
     /// <param name="button">The button to query.</param>
     /// <returns><see langword="true"/> if the button is pressed; otherwise, <see langword="false"/>.</returns>
-    /// <remarks>
-    /// Always returns <see langword="false"/> for mouse wheels and invalid buttons.
-    /// </remarks>
+    /// <exception cref="ArgumentException">Thrown if the <paramref name="button"/> is a mouse wheel.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown if the <paramref name="button"/> does not correspond to a valid mouse button.
+    /// </exception>
     public bool IsButtonPressed(MouseButton button)
     {
-        var index = ButtonToIndex(button);
-        return index >= 0 && State.ReadDigital(index);
-    }
-
-    // Returns true when the button is valid and its state actually changes.
-    internal bool PressButton(MouseButton button) => SetButtonState(button, true);
-
-    internal bool ReleaseButton(MouseButton button) => SetButtonState(button, false);
-
-    // Returns true if the wheel button corresponds to an actual wheel.
-    internal bool AddScroll(MouseButton wheel, float factor)
-    {
-        var direction = GetWheelDirection(wheel);
-
-        if (direction.IsZeroApprox())
+        if (IsButtonWheel(button))
         {
-            return false;
+            throw new ArgumentException("");
         }
 
-        return State.Accumulate(ScrollIndex, direction * (factor > 0.0F ? factor : 1.0F));
+        if (!IsButtonValid(button))
+        {
+            throw new ArgumentOutOfRangeException(nameof(button), button, "");
+        }
+
+        return State.ReadDigital((int)button);
     }
+
+    // These return true if the button state changes.
+    internal bool PressButton(MouseButton button) => State.WriteDigital((int)button, true);
+
+    internal bool ReleaseButton(MouseButton button) => State.WriteDigital((int)button, false);
+
+    // Returns true if a non-zero amount of notches in any direction were added.
+    internal bool AddScroll(Vector2 notches) => State.Accumulate(ScrollIndex, notches);
 
     // Returns true if the cursor position or accumulated movement changed.
     internal bool Move(Vector2 position, Vector2 delta, Vector2 screenDelta)
@@ -98,37 +99,22 @@ public sealed class Mouse : InputDevice
         return moved;
     }
 
-    private bool SetButtonState(MouseButton button, bool state)
-    {
-        var index = ButtonToIndex(button);
-        return index >= 0 && State.WriteDigital(index, state);
-    }
+    internal static bool IsButtonWheel(MouseButton button)
+        => button is >= MouseButton.WheelUp and <= MouseButton.WheelRight;
 
-    internal static bool IsButtonWheel(MouseButton wheel)
-        => wheel is MouseButton.WheelUp
-        or MouseButton.WheelDown
-        or MouseButton.WheelLeft
-        or MouseButton.WheelRight;
+    internal static bool IsButtonValid(MouseButton button)
+        => button is > MouseButton.None and < (MouseButton)MaxDigitalCount;
 
-    // Converts a mouse button constant into its numerical value. Returns -1 if the button is invalid or a wheel.
-    private static int ButtonToIndex(MouseButton button)
+    // Gets the direction of the specified mouse wheel, where up = (0,-1).
+    internal static Vector2 GetWheelDirection(MouseButton wheel)
     {
-        if (button == MouseButton.None || IsButtonWheel(button))
+        return wheel switch
         {
-            return -1;
-        }
-
-        var index = (int)button;
-        return index < MaxButtonCount ? index : -1;
+            MouseButton.WheelUp => Vector2.Up,
+            MouseButton.WheelDown => Vector2.Down,
+            MouseButton.WheelLeft => Vector2.Left,
+            MouseButton.WheelRight => Vector2.Right,
+            _ => Vector2.Zero,
+        };
     }
-
-    // Gets the wheel direction, defining the up direction as (0,1).
-    private static Vector2 GetWheelDirection(MouseButton wheel) => wheel switch
-    {
-        MouseButton.WheelUp => Vector2.Down,
-        MouseButton.WheelDown => Vector2.Up,
-        MouseButton.WheelLeft => Vector2.Left,
-        MouseButton.WheelRight => Vector2.Right,
-        _ => Vector2.Zero,
-    };
 }
