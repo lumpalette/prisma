@@ -36,7 +36,7 @@ public sealed class Keyboard : InputDevice
     {
         get
         {
-            if (!HasModifiers(key))
+            if (HasModifiers(key))
             {
                 throw new ArgumentException($"Cannot query keys that have modifiers applied ('{key}').");
             }
