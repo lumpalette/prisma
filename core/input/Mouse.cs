@@ -56,11 +56,13 @@ public sealed class Mouse : InputDevice
     /// <summary>
     /// Determines whether the specified mouse button is currently pressed.
     /// </summary>
-    /// <param name="button">The button to query.</param>
-    /// <returns><see langword="true"/> if the button is pressed; otherwise, <see langword="false"/>.</returns>
+    /// <param name="button">Identifier for the button to query.</param>
+    /// <returns>
+    /// <see langword="true"/> if the button is currently pressed; otherwise, <see langword="false"/>.
+    /// </returns>
     /// <exception cref="ArgumentException">Thrown if the <paramref name="button"/> is a mouse wheel.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown if the <paramref name="button"/> does not correspond to a valid mouse button.
+    /// Thrown if the <paramref name="button"/> does not correspond to a real button.
     /// </exception>
     public bool IsButtonPressed(MouseButton button)
     {
@@ -105,13 +107,13 @@ public sealed class Mouse : InputDevice
     internal static bool IsButtonValid(MouseButton button)
         => button is > MouseButton.None and < (MouseButton)MaxDigitalCount;
 
-    // Gets the direction of the specified mouse wheel, where up = (0,1).
+    // Gets the direction of the specified mouse wheel, where up = (0,-1).
     internal static Vector2 GetWheelDirection(MouseButton wheel)
     {
         return wheel switch
         {
-            MouseButton.WheelUp => Vector2.Down,
-            MouseButton.WheelDown => Vector2.Up,
+            MouseButton.WheelUp => Vector2.Up,
+            MouseButton.WheelDown => Vector2.Down,
             MouseButton.WheelLeft => Vector2.Left,
             MouseButton.WheelRight => Vector2.Right,
             _ => Vector2.Zero,
