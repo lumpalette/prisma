@@ -24,13 +24,13 @@ public sealed class Keyboard : InputDevice
     }
 
     /// <summary>
-    /// Gets the state of the specified key.
+    /// Determines whether the specified key is currently pressed.
     /// </summary>
-    /// <param name="key">The key to get its state.</param>
-    /// <returns><see langword="true"/> if the key is pressed; otherwise, <see langword="false"/>.</returns>
+    /// <param name="key">Identifier for the key to query.</param>
+    /// <returns><see langword="true"/> if the key is currently pressed; otherwise, <see langword="false"/>.</returns>
     /// <exception cref="ArgumentException">Thrown if the <paramref name="key"/> has modifiers applied.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown if the <paramref name="key"/> does not correspond to a valid key.
+    /// Thrown if the <paramref name="key"/> does not correspond to a real key.
     /// </exception>
     public bool this[Key key]
     {
