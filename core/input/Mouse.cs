@@ -66,12 +66,12 @@ public sealed class Mouse : InputDevice
     {
         if (IsButtonWheel(button))
         {
-            throw new ArgumentException("");
+            throw new ArgumentException($"The mouse button correspond to a mouse wheel ({button}).");
         }
 
         if (!IsButtonValid(button))
         {
-            throw new ArgumentOutOfRangeException(nameof(button), button, "");
+            throw new ArgumentOutOfRangeException(nameof(button), button, $"Unknown mouse button.");
         }
 
         return State.ReadDigital((int)button);
