@@ -50,7 +50,6 @@ public partial class InputManager
         }
         else
         {
-            // Something went very wrong, but we can probably ignore it? :P
 #if DEBUG
             GD.PushWarning($"InputManager: Received unknown mouse button ({button.ButtonIndex}).");
 #endif
