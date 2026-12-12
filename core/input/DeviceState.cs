@@ -110,5 +110,16 @@ internal readonly struct DeviceState
         Array.Clear(_bleb, RisingOffset, BlockSize - RisingOffset);
     }
 
+    public void Release()
+    {
+        for (var i = 0; i < DigitalWords; i++)
+        {
+            _bleb[FallingOffset + i] |= _bleb[i];
+            _bleb[i] = 0UL;
+        }
+
+        Array.Clear(_bleb, AnalogOffset, AnalogWords);
+    }
+
     public void Reset() => Array.Clear(_bleb);
 }
