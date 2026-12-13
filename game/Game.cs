@@ -43,6 +43,9 @@ public sealed partial class Game : Node
             return;
         }
 
+        _input?.Dispose();
+        _input = null;
+
         s_instance = null;
     }
 
