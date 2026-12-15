@@ -10,8 +10,8 @@ public sealed class KeyControl : ButtonControl
     // DisplayServer.keyboard_get_label_from_physical() is only supported in PC because fhuefhuehfh stupid.
     private static readonly bool s_canQueryLabels = OS.HasFeature("pc");
 
-    internal KeyControl(InputDevice device, Key key, KeyLocation location = KeyLocation.Unspecified)
-        : base(device, GetKeyName(key, location), string.Empty, ToIndex(key, location))
+    internal KeyControl(InputDevice device, int index, Key key, KeyLocation location)
+        : base(device, GetKeyName(key, location), string.Empty, index)
     {
         Key = key;
         Location = location;
@@ -26,7 +26,8 @@ public sealed class KeyControl : ButtonControl
     /// Gets the side on which the key is located, if it has left and right versions.
     /// </summary>
     /// <remarks>
-    /// For keys with only one version, this always returns <see cref="KeyLocation.Unspecified"/>.
+    /// For keys with only one version, this always returns <see cref="KeyLocation.Unspecified"/>. For keys with left
+    /// and right versions, the same value is used to indicate a combination of both sides.
     /// </remarks>
     public KeyLocation Location { get; }
 
@@ -63,30 +64,5 @@ public sealed class KeyControl : ButtonControl
         }
 
         return location.ToString() + key.ToString();
-    }
-
-    private static int ToIndex(Key key, KeyLocation location)
-    {
-        // Pure magic idk
-        const int PageSize = 256;
-        const int Page0 = 0 * PageSize; // Printable keys (A, Z, Space, ...).
-        const int Page1 = 1 * PageSize; // Special keys (Enter, Backspace, ...)
-        const int Page2 = 2 * PageSize; // Location keys (Left shift, Right control, ...).
-
-        var code = (int)key;
-
-        if (location != KeyLocation.Unspecified)
-        {
-            // Assume a left/right version exists for the specified key.
-            var modifier = code - (int)Key.Shift;
-            return Page2 + (modifier * 2) + (int)location - 1;
-        }
-
-        if ((code & (int)Key.Special) != 0)
-        {
-            return Page1 + (code & ~(int)Key.Special);
-        }
-
-        return Page0 + code;
     }
 }
