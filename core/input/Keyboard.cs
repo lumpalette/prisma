@@ -31,7 +31,7 @@ public sealed class Keyboard : InputDevice
     public KeyControl this[Key key] => this[key, KeyLocation.Unspecified];
 
     /// <summary>
-    /// Gets the <see cref="KeyControl"/> associated with the specified key at the specified location.
+    /// Gets the <see cref="KeyControl"/> associated with the specified key at the given location.
     /// </summary>
     /// <param name="key">The key to access.</param>
     /// <param name="location">
@@ -43,7 +43,7 @@ public sealed class Keyboard : InputDevice
     /// <paramref name="key"/> does not correspond to a physical key or does not have a left or right version.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Either <paramref name="key"/> or <paramref name="location"/> are unknown or invalid.
+    /// Either <paramref name="key"/> or <paramref name="location"/> is unknown or invalid
     /// </exception>
     public KeyControl this[Key key, KeyLocation location]
     {
