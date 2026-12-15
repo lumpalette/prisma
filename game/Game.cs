@@ -16,9 +16,7 @@ public sealed partial class Game : Node
     /// <summary>
     /// Gets access to the input system interface.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// The <see cref="Game"/> autoload is not in the scene tree.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The autoload is not in the scene tree.</exception>
     public static InputManager Input => GetInstance()._input!;
 
     /// <inheritdoc/>
@@ -44,7 +42,6 @@ public sealed partial class Game : Node
         }
 
         _input?.Dispose();
-        _input = null;
 
         s_instance = null;
     }
@@ -53,7 +50,7 @@ public sealed partial class Game : Node
     {
         if (s_instance is null)
         {
-            throw new InvalidOperationException("The game systems cannot be accessed because the Game autoload has not been initialized.");
+            throw new InvalidOperationException("Cannot access the Game autoload because it is not in the scene tree.");
         }
 
         return s_instance;
