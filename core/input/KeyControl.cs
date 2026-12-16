@@ -36,7 +36,7 @@ public sealed class KeyControl : ButtonControl
             GodotKey key = KeyGodotConverter.KeyToGodot(Key);
             GodotKey label = s_canQueryLabels ? DisplayServer.KeyboardGetLabelFromPhysical(key) : GodotKey.None;
 
-            string labelText = OS.GetKeycodeString(label);
+            string labelText = OS.GetKeycodeString((label != GodotKey.None) ? label : key);
 
             if (Key.IsModifier)
             {
