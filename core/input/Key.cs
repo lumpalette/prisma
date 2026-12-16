@@ -46,7 +46,7 @@ public enum Key // oh my god bruh🥀
 
     #region Group 1: Text
     /// <summary>
-    /// The space bar key.
+    /// The Space bar key.
     /// </summary>
     Space,
 
@@ -288,146 +288,146 @@ public enum Key // oh my god bruh🥀
 
     #region Group 2: Editing and navigation
     /// <summary>
-    /// The main enter key.
+    /// The Enter key in the main key block.
     /// </summary>
     Enter,
 
     /// <summary>
-    /// The tab key.
+    /// The Tab key.
     /// </summary>
     Tab,
 
     /// <summary>
-    /// The backspace key (labeled "delete" on Mac keyboards).
+    /// The Backspace key (labeled "delete" on Mac keyboards).
     /// </summary>
     Backspace,
 
     /// <summary>
-    /// The escape key.
+    /// The Escape key.
     /// </summary>
     Escape,
 
     /// <summary>
-    /// The insert key.
+    /// The Insert key.
     /// </summary>
     Insert,
 
     /// <summary>
-    /// The forward delete key.
+    /// The Forward Delete key.
     /// </summary>
     Delete,
 
     /// <summary>
-    /// The home key.
+    /// The Home key.
     /// </summary>
     Home,
 
     /// <summary>
-    /// The end key.
+    /// The End key.
     /// </summary>
     End,
 
     /// <summary>
-    /// The page up key.
+    /// The Page Up key.
     /// </summary>
     PageUp,
 
     /// <summary>
-    /// The page down key.
+    /// The Page Down key.
     /// </summary>
     PageDown,
 
     /// <summary>
-    /// The up arrow key.
+    /// The Up Arrow key.
     /// </summary>
     Up,
 
     /// <summary>
-    /// The down arrow key.
+    /// The Down Arrow key.
     /// </summary>
     Down,
 
     /// <summary>
-    /// The left arrow key.
+    /// The Left Arrow key.
     /// </summary>
     Left,
 
     /// <summary>
-    /// The right arrow key.
+    /// The Right Arrow key.
     /// </summary>
     Right,
     #endregion
 
     #region Group 3: Modifiers
     /// <summary>
-    /// The shift key on the left side of the keyboard.
+    /// The Shift key on the left side of the keyboard.
     /// </summary>
     LeftShift,
 
     /// <summary>
-    /// The shift key on the right side of the keyboard.
+    /// The Shift key on the right side of the keyboard.
     /// </summary>
     RightShift,
 
     /// <summary>
-    /// The control key on the left side of the keyboard.
+    /// The Ctrl key on the left side of the keyboard.
     /// </summary>
     LeftCtrl,
 
     /// <summary>
-    /// The control key on the right side of the keyboard.
+    /// The Ctrl key on the right side of the keyboard.
     /// </summary>
     RightCtrl,
 
     /// <summary>
-    /// The system "meta" key (Windows on PC, Apple/Command on Mac, Super on Linux) on the left side of the keyboard.
+    /// The system "Meta" key (Windows on PC, Apple/Command on Mac, Super on Linux) on the left side of the keyboard.
     /// </summary>
     LeftMeta,
 
     /// <summary>
-    /// The system "meta" key (Windows on PC, Apple/Command on Mac, Super on Linux) on the right side of the keyboard.
+    /// The system "Meta" key (Windows on PC, Apple/Command on Mac, Super on Linux) on the right side of the keyboard.
     /// </summary>
     RightMeta,
 
     /// <summary>
-    /// The alternate key on the left side of the keyboard.
+    /// The Alt key on the left side of the keyboard.
     /// </summary>
     LeftAlt,
 
     /// <summary>
-    /// The alternate key on the right side of the keyboard.
+    /// The Alt key on the right side of the keyboard.
     /// </summary>
     RightAlt,
     #endregion
 
     #region Group 4: Lock and system
     /// <summary>
-    /// The caps lock key.
+    /// The Caps Lock key.
     /// </summary>
     CapsLock,
 
     /// <summary>
-    /// The num lock key.
+    /// The Num Lock key.
     /// </summary>
     NumLock,
 
     /// <summary>
-    /// The scroll lock key.
+    /// The Scroll Lock key.
     /// </summary>
     ScrollLock,
 
     /// <summary>
-    /// The print screen key.
+    /// The Print Screen key.
     /// </summary>
     PrintScreen,
 
     /// <summary>
-    /// The pause key.
+    /// The Pause key.
     /// </summary>
     Pause,
 
     /// <summary>
-    /// The context menu key.
+    /// The Context Menu key.
     /// </summary>
     Menu,
     #endregion
@@ -509,7 +509,7 @@ public enum Key // oh my god bruh🥀
     NumpadPeriod,
 
     /// <summary>
-    /// The enter key on the numeric keypad.
+    /// The Enter key on the numeric keypad.
     /// </summary>
     NumpadEnter,
     #endregion

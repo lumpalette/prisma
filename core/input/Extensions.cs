@@ -27,7 +27,7 @@ public static class Extensions
         public bool IsEditingOrNavigation => key is >= Key.Enter and <= Key.Right;
 
         /// <summary>
-        /// Gets a value indicating whether the key is a modifier key (shift, ctrl, meta, or alt).
+        /// Gets a value indicating whether the key is a modifier key (Shift, Ctrl, Meta, or Alt).
         /// </summary>
         public bool IsModifier => key is >= Key.LeftShift and <= Key.RightAlt;
 
@@ -62,7 +62,7 @@ public static class Extensions
         public bool IsDigit => key is >= Key.Digit0 and <= Key.Digit9;
 
         /// <summary>
-        /// Gets a value indicating whether the key is an arrow key (up, down, left, or right).
+        /// Gets a value indicating whether the key is an arrow key (Up, Down, Left, or Right).
         /// </summary>
         public bool IsArrow => key is >= Key.Up and <= Key.Right;
 
@@ -77,7 +77,7 @@ public static class Extensions
         public bool IsRightModifier => key is Key.RightShift or Key.RightCtrl or Key.RightMeta or Key.RightAlt;
 
         /// <summary>
-        /// Gets a value indicating whether the key is a lock key (caps lock, num lock, or scroll lock).
+        /// Gets a value indicating whether the key is a lock key (Caps Lock, Num Lock, or Scroll Lock).
         /// </summary>
         public bool IsLock => key is >= Key.CapsLock and <= Key.ScrollLock;
 
