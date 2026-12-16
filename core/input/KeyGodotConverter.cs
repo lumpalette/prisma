@@ -23,8 +23,7 @@ internal static class KeyGodotConverter
             return Key.None;
         }
 
-        // Assume that if a location is specified, then the key must have left/right versions.
-        if (location == KeyLocation.Right)
+        if (location == KeyLocation.Right && result is >= Key.LeftShift and <= Key.RightAlt)
         {
             result++;
         }
