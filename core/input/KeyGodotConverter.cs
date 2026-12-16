@@ -23,7 +23,7 @@ internal static class KeyGodotConverter
             return Key.None;
         }
 
-        if (location == GodotKeyLocation.Right && result is >= Key.LeftShift and <= Key.RightAlt)
+        if (location == GodotKeyLocation.Right && result.IsModifier)
         {
             result++;
         }
