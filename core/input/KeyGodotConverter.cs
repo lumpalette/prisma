@@ -1,7 +1,7 @@
-using Godot;
 using System.Collections.Generic;
 using System.Diagnostics;
 using GodotKey = Godot.Key;
+using GodotKeyLocation = Godot.KeyLocation;
 
 namespace Prisma.Core.Input;
 
@@ -16,14 +16,14 @@ internal static class KeyGodotConverter
         return s_keyToGodot[(int)key];
     }
 
-    public static Key GodotToKey(GodotKey key, KeyLocation location)
+    public static Key GodotToKey(GodotKey key, GodotKeyLocation location)
     {
         if (!s_godotToKey.TryGetValue(key, out var result))
         {
             return Key.None;
         }
 
-        if (location == KeyLocation.Right && result is >= Key.LeftShift and <= Key.RightAlt)
+        if (location == GodotKeyLocation.Right && result is >= Key.LeftShift and <= Key.RightAlt)
         {
             result++;
         }
