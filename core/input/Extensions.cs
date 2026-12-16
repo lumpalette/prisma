@@ -62,7 +62,7 @@ public static class Extensions
         public bool IsDigit => key is >= Key.Digit0 and <= Key.Digit9;
 
         /// <summary>
-        /// Gets a value indicating whether the key is an arrow key (Up, Down, Left, or Right).
+        /// Gets a value indicating whether the key is an arrow key (up, down, left, or right).
         /// </summary>
         public bool IsArrow => key is >= Key.Up and <= Key.Right;
 
@@ -77,7 +77,7 @@ public static class Extensions
         public bool IsRightModifier => key is Key.RightShift or Key.RightCtrl or Key.RightMeta or Key.RightAlt;
 
         /// <summary>
-        /// Gets a value indicating whether the key is a lock key (Caps Lock, Num Lock, or Scroll Lock).
+        /// Gets a value indicating whether the key is a lock key (caps lock, num lock, or scroll lock).
         /// </summary>
         public bool IsLock => key is >= Key.CapsLock and <= Key.ScrollLock;
 
