@@ -45,5 +45,45 @@ public static class Extensions
         /// Gets a value indicating whether the key is a function key (F1–F12).
         /// </summary>
         public bool IsFunction => key is >= Key.F1 and <= Key.F12;
+
+        /// <summary>
+        /// Gets a value indicating whether the key is a symbol or punctuation key in the main key block.
+        /// </summary>
+        public bool IsSymbol => key is >= Key.Backquote and <= Key.Slash;
+
+        /// <summary>
+        /// Gets a value indicating whether the key is a letter key (A–Z).
+        /// </summary>
+        public bool IsLetter => key is >= Key.A and <= Key.Z;
+
+        /// <summary>
+        /// Gets a value indicating whether the key is a digit key in the main number row (0–9).
+        /// </summary>
+        public bool IsDigit => key is >= Key.Digit0 and <= Key.Digit9;
+
+        /// <summary>
+        /// Gets a value indicating whether the key is an arrow key (Up, Down, Left, or Right).
+        /// </summary>
+        public bool IsArrow => key is >= Key.Up and <= Key.Right;
+
+        /// <summary>
+        /// Gets a value indicating whether the key is a modifier key on the left side of the keyboard.
+        /// </summary>
+        public bool IsLeftModifier => key is Key.LeftShift or Key.LeftCtrl or Key.LeftMeta or Key.LeftAlt;
+
+        /// <summary>
+        /// Gets a value indicating whether the key is a modifier key on the right side of the keyboard.
+        /// </summary>
+        public bool IsRightModifier => key is Key.RightShift or Key.RightCtrl or Key.RightMeta or Key.RightAlt;
+
+        /// <summary>
+        /// Gets a value indicating whether the key is a lock key (Caps Lock, Num Lock, or Scroll Lock).
+        /// </summary>
+        public bool IsLock => key is >= Key.CapsLock and <= Key.ScrollLock;
+
+        /// <summary>
+        /// Gets a value indicating whether the key is a digit key on the numeric keypad (0–9).
+        /// </summary>
+        public bool IsNumpadDigit => key is >= Key.Numpad0 and <= Key.Numpad9;
     }
 }
