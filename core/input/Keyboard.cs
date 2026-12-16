@@ -3,7 +3,7 @@ using System;
 namespace Prisma.Core.Input;
 
 /// <summary>
-/// Represents a standard 101/102-key US QWERTY keyboard.
+/// Represents a standard U.S. QWERTY keyboard.
 /// </summary>
 public sealed class Keyboard : InputDevice
 {
