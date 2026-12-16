@@ -31,7 +31,7 @@ public abstract class InputDevice
         State = new DeviceState(layout);
 
         Id = Interlocked.Increment(ref s_currentId);
-        NativeId = (nativeId >= 0) ? s_currentId : InvalidNativeId;
+        NativeId = (nativeId >= 0) ? nativeId : InvalidNativeId;
     }
 
     /// <summary>
