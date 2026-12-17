@@ -81,4 +81,22 @@ public abstract class InputDevice
 
     // This is internal rather than protected because it needs to be accessed by the InputManager.
     internal DeviceState State { get; }
+
+    // Simulates a release for all controls on the device.
+    internal void Release()
+    {
+        State.Release();
+        OnStateCleared();
+    }
+
+    // Resets the entire state block to 0.
+    internal void Reset()
+    {
+        State.Reset();
+        OnStateCleared();
+    }
+
+    private protected virtual void OnStateCleared()
+    {
+    }
 }
