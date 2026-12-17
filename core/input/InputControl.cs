@@ -47,6 +47,16 @@ public abstract class InputControl
     /// A value in [0,1], or -1 if the strength is not meaningful for this type of control.
     /// </value>
     public virtual float Strength => -1;
+
+    /// <summary>
+    /// Gets a value indicating whether the control does not correspond to an actual, physical control on the device.
+    /// </summary>
+    public bool IsSynthetic { get; internal init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the control produces values without user interaction.
+    /// </summary>
+    public bool IsNoisy { get; internal init; }
 }
 
 /// <summary>

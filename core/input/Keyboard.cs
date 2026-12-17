@@ -15,10 +15,10 @@ public sealed class Keyboard : InputDevice
     internal Keyboard(int nativeId)
         : base(new DeviceLayout(Digitals: SyntheticOffset + SyntheticCount), nativeId)
     {
-        ShiftKey = new ButtonControl(this, "Shift", "Shift", (int)Key.Count);
-        CtrlKey = new ButtonControl(this, "Ctrl", "Ctrl", (int)Key.Count + 1);
-        MetaKey = new ButtonControl(this, "Meta", "Meta", (int)Key.Count + 2);
-        AltKey = new ButtonControl(this, "Alt", "Alt", (int)Key.Count + 3);
+        ShiftKey = new ButtonControl(this, "Shift", "Shift", SyntheticOffset) { IsSynthetic = true };
+        CtrlKey = new ButtonControl(this, "Ctrl", "Ctrl", SyntheticOffset + 1) { IsSynthetic = true };
+        MetaKey = new ButtonControl(this, "Meta", "Meta", SyntheticOffset + 2) { IsSynthetic = true };
+        AltKey = new ButtonControl(this, "Alt", "Alt", SyntheticOffset + 3) { IsSynthetic = true };
     }
 
     private byte _modifiers;
