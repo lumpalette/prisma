@@ -10,15 +10,20 @@ public sealed class Keyboard : InputDevice
     private const int SyntheticCount = 4;
     private const int SyntheticOffset = (int)Key.Count;
 
-    private readonly KeyControl?[] _controls = new KeyControl?[(int)Key.Count];
+    private readonly KeyControl[] _keys = new KeyControl[(int)Key.Count];
 
     internal Keyboard(int nativeId)
         : base(new DeviceLayout(Digitals: SyntheticOffset + SyntheticCount), nativeId)
     {
-        ShiftKey = new ButtonControl(this, "Shift", "Shift", SyntheticOffset) { IsSynthetic = true };
-        CtrlKey = new ButtonControl(this, "Ctrl", "Ctrl", SyntheticOffset + 1) { IsSynthetic = true };
-        MetaKey = new ButtonControl(this, "Meta", "Meta", SyntheticOffset + 2) { IsSynthetic = true };
-        AltKey = new ButtonControl(this, "Alt", "Alt", SyntheticOffset + 3) { IsSynthetic = true };
+        for (var i = Key.None + 1; i < Key.Count; i++)
+        {
+            _keys[(int)i] = AddControl(new KeyControl(this, i));
+        }
+
+        ShiftKey = AddControl(new ButtonControl(this, "Shift", "Shift", SyntheticOffset) { IsSynthetic = true });
+        CtrlKey = AddControl(new ButtonControl(this, "Ctrl", "Ctrl", SyntheticOffset + 1) { IsSynthetic = true });
+        MetaKey = AddControl(new ButtonControl(this, "Meta", "Meta", SyntheticOffset + 2) { IsSynthetic = true });
+        AltKey = AddControl(new ButtonControl(this, "Alt", "Alt", SyntheticOffset + 3) { IsSynthetic = true });
     }
 
     private byte _modifiers;
@@ -60,7 +65,7 @@ public sealed class Keyboard : InputDevice
                 throw new ArgumentOutOfRangeException(nameof(key), key, "Unknown or invalid key.");
             }
 
-            return _controls[(int)key] ??= new KeyControl(this, key);
+            return _keys[(int)key];
         }
     }
 

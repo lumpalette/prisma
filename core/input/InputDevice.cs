@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 
 namespace Prisma.Core.Input;
@@ -25,6 +26,8 @@ public abstract class InputDevice
     private const int InvalidNativeId = -1;
 
     private static int s_currentId = InvalidId;
+
+    private readonly List<InputControl> _controls = [];
 
     private protected InputDevice(DeviceLayout layout, int nativeId = InvalidNativeId)
     {
@@ -96,6 +99,14 @@ public abstract class InputDevice
         OnStateCleared();
     }
 
+    // Registers a control to the device. All controls must be registered, even synthetic ones.
+    private protected T AddControl<T>(T control) where T : InputControl
+    {
+        _controls.Add(control);
+        return control;
+    }
+
+    // A callback for when the state of the device is reset.
     private protected virtual void OnStateCleared()
     {
     }
