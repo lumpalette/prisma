@@ -7,12 +7,41 @@ namespace Prisma.Core.Input;
 /// </summary>
 public sealed class Keyboard : InputDevice
 {
+    private const int SyntheticCount = 4;
+    private const int SyntheticOffset = (int)Key.Count;
+
     private readonly KeyControl?[] _controls = new KeyControl?[(int)Key.Count];
 
     internal Keyboard(int nativeId)
-        : base(new DeviceLayout { Digitals = (int)Key.Count }, nativeId)
+        : base(new DeviceLayout(Digitals: SyntheticOffset + SyntheticCount), nativeId)
     {
+        ShiftKey = new ButtonControl(this, "Shift", "Shift", (int)Key.Count);
+        CtrlKey = new ButtonControl(this, "Ctrl", "Ctrl", (int)Key.Count + 1);
+        MetaKey = new ButtonControl(this, "Meta", "Meta", (int)Key.Count + 2);
+        AltKey = new ButtonControl(this, "Alt", "Alt", (int)Key.Count + 3);
     }
+
+    private byte _modifiers;
+
+    /// <summary>
+    /// Gets a control representing the combination of <see cref="Key.LeftShift"/> and <see cref="Key.RightShift"/>.
+    /// </summary>
+    public ButtonControl ShiftKey { get; }
+
+    /// <summary>
+    /// Gets a control representing the combination of <see cref="Key.LeftCtrl"/> and <see cref="Key.RightCtrl"/>.
+    /// </summary>
+    public ButtonControl CtrlKey { get; }
+
+    /// <summary>
+    /// Gets a control representing the combination of <see cref="Key.LeftMeta"/> and <see cref="Key.RightMeta"/>.
+    /// </summary>
+    public ButtonControl MetaKey { get; }
+
+    /// <summary>
+    /// Gets a control representing the combination of <see cref="Key.LeftAlt"/> and <see cref="Key.RightAlt"/>.
+    /// </summary>
+    public ButtonControl AltKey { get; }
 
     /// <summary>
     /// Gets the <see cref="KeyControl"/> for the specified key.
@@ -33,5 +62,34 @@ public sealed class Keyboard : InputDevice
 
             return _controls[(int)key] ??= new KeyControl(this, key);
         }
+    }
+
+    internal void SetKey(Key key, bool pressed)
+    {
+        if (key.IsModifier)
+        {
+            int bit = key - Key.LeftShift;
+
+            if (pressed)
+            {
+                _modifiers |= (byte)(1 << bit);
+            }
+            else
+            {
+                _modifiers &= (byte)~(1 << bit);
+            }
+
+            int pair = bit / 2;
+            int mask = 0b11 << (bit & ~1);
+
+            State.WriteDigital(SyntheticOffset + pair, (_modifiers & mask) != 0);
+        }
+
+        State.WriteDigital((int)key, pressed);
+    }
+
+    private protected override void OnStateCleared()
+    {
+        _modifiers = 0;
     }
 }
