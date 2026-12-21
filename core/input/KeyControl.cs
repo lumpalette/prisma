@@ -32,7 +32,7 @@ public sealed class KeyControl : ButtonControl
     {
         get
         {
-            var key = KeyCodeConverter.ToKey(Key);
+            var (key, location) = KeyCodeConverter.ToKey(Key);
             var label = Godot.Key.None;
 
             if (s_canQueryKeyLabels)
@@ -42,17 +42,12 @@ public sealed class KeyControl : ButtonControl
 
             string labelText = OS.GetKeycodeString((label != Godot.Key.None) ? label : key);
 
-            if (Key is KeyCode.LeftShift or KeyCode.LeftCtrl or KeyCode.LeftAlt or KeyCode.LeftMeta)
+            return location switch
             {
-                return "Left " + labelText;
-            }
-
-            if (Key is KeyCode.RightShift or KeyCode.RightCtrl or KeyCode.RightAlt or KeyCode.RightMeta)
-            {
-                return "Right " + labelText;
-            }
-
-            return labelText;
+                KeyLocation.Left => "Left " + labelText,
+                KeyLocation.Right => "Right " + labelText,
+                _ => labelText
+            };
         }
     }
 }

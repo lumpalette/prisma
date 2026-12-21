@@ -6,10 +6,9 @@ namespace Prisma.Core.Input;
 // Converts KeyCode to Key values and viceversa.
 internal static class KeyCodeConverter
 {
-    public static KeyCode ToCode(Key key)
+    public static KeyCode ToCode(Key key, KeyLocation location)
     {
-        // By convention, keys with left and right versions always return the left side.
-        return key switch
+        var code = key switch
         {
             Key.None => KeyCode.None,
 
@@ -133,11 +132,26 @@ internal static class KeyCodeConverter
 
             _ => KeyCode.None
         };
+
+        // Only modifiers have a right version; an unspecified location defaults to the left one.
+        if (location != KeyLocation.Right)
+        {
+            return code;
+        }
+
+        return code switch
+        {
+            KeyCode.LeftShift => KeyCode.RightShift,
+            KeyCode.LeftCtrl => KeyCode.RightCtrl,
+            KeyCode.LeftAlt => KeyCode.RightAlt,
+            KeyCode.LeftMeta => KeyCode.RightMeta,
+            _ => code
+        };
     }
 
-    public static Key ToKey(KeyCode code)
+    public static (Key Key, KeyLocation Location) ToKey(KeyCode code)
     {
-        return code switch
+        var key = code switch
         {
             KeyCode.None => Key.None,
 
@@ -263,7 +277,24 @@ internal static class KeyCodeConverter
             KeyCode.F11 => Key.F11,
             KeyCode.F12 => Key.F12,
 
-            _ => throw new ArgumentOutOfRangeException(nameof(code), code, $"Invalid KeyCode value received.")
+            _ => throw new ArgumentOutOfRangeException(nameof(code), code, "Invalid KeyCode value received.")
         };
+
+        var location = code switch
+        {
+            KeyCode.LeftShift
+            or KeyCode.LeftCtrl
+            or KeyCode.LeftAlt
+            or KeyCode.LeftMeta => KeyLocation.Left,
+
+            KeyCode.RightShift
+            or KeyCode.RightCtrl
+            or KeyCode.RightAlt
+            or KeyCode.RightMeta => KeyLocation.Right,
+
+            _ => KeyLocation.Unspecified
+        };
+
+        return (key, location);
     }
 }
