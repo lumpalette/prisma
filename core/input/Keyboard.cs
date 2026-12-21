@@ -5,6 +5,17 @@ namespace Prisma.Core.Input;
 /// <summary>
 /// Represents a standard US QWERTY keyboard.
 /// </summary>
+/// <remarks>
+/// <para>
+/// The name and position of the keys are based on the US QWERTY keyboard layout, which means that the keys are
+/// agnostic to the user's actual keyboard layout. To obtain the name of a specific key corresponding to the current
+/// keyboard layout, use the <see cref="KeyControl.DisplayName"/> property.
+/// </para>
+/// <para>
+/// The keyboard includes a <see cref="KeyControl"/> for each valid key in the <see cref="KeyCode"/> enumeration,
+/// regardless of whether or not the hardware possesses the corresponding key.
+/// </para>
+/// </remarks>
 public sealed class Keyboard : InputDevice
 {
     private const int SynthCount = 4; // Shift, Ctrl, Alt and Meta.
@@ -28,22 +39,22 @@ public sealed class Keyboard : InputDevice
     }
 
     /// <summary>
-    /// Gets a button for the combination of the left and right <c>Shift</c> keys
+    /// Gets a button for either the left or right <c>Shift</c> key.
     /// </summary>
     public ButtonControl ShiftKey { get; }
 
     /// <summary>
-    /// Gets a button for the combination of the left and right <c>Ctrl</c> keys.
+    /// Gets a button for either the left or right <c>Ctrl</c> key.
     /// </summary>
     public ButtonControl CtrlKey { get; }
 
     /// <summary>
-    /// Gets a button for the combination of the left and right <c>Alt</c> keys.
+    /// Gets a button for either the left or right <c>Alt</c> key.
     /// </summary>
     public ButtonControl AltKey { get; }
 
     /// <summary>
-    /// Gets a button for the combination of the left and right <c>Meta</c> keys.
+    /// Gets a button for either the left or right <c>Meta</c> key.
     /// </summary>
     public ButtonControl MetaKey { get; }
 
