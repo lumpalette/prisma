@@ -131,7 +131,7 @@ internal static class KeyCodeConverter
             Key.F11 => KeyCode.F11,
             Key.F12 => KeyCode.F12,
 
-            _ => throw new ArgumentException($"Invalid Key value received ({key}).")
+            _ => KeyCode.None
         };
     }
 
@@ -263,7 +263,7 @@ internal static class KeyCodeConverter
             KeyCode.F11 => Key.F11,
             KeyCode.F12 => Key.F12,
 
-            _ => throw new ArgumentOutOfRangeException($"Invalid KeyCode value received ({code}).")
+            _ => throw new ArgumentOutOfRangeException(nameof(code), code, $"Invalid KeyCode value received.")
         };
     }
 }
