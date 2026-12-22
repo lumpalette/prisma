@@ -111,4 +111,9 @@ public sealed class Keyboard : InputDevice
 
         State.WriteDigital((int)key, pressed);
     }
+
+    private protected override void OnStateCleared()
+    {
+        _modifierState = 0;
+    }
 }
