@@ -23,6 +23,8 @@ public sealed class Keyboard : InputDevice
 
     private readonly KeyControl[] _keys = new KeyControl[SynthOffset + SynthCount];
 
+    private byte _modifierState;
+
     internal Keyboard(int id, int nativeId, string name)
         : base(id, nativeId, name, digitals: SynthOffset + SynthCount)
     {
@@ -82,5 +84,31 @@ public sealed class Keyboard : InputDevice
 
             return _keys[(int)key];
         }
+    }
+
+    internal void SetKeyPressed(KeyCode key, bool pressed)
+    {
+        if (key is <= KeyCode.None or >= KeyCode.Count)
+        {
+            return;
+        }
+
+        if (key is >= KeyCode.LeftShift and <= KeyCode.RightMeta)
+        {
+            int offset = key - KeyCode.LeftShift;
+
+            if (pressed)
+            {
+                _modifierState |= (byte)(1 << offset);
+            }
+            else
+            {
+                _modifierState &= (byte)~(1 << offset);
+            }
+
+            State.WriteDigital(SynthOffset + (offset >> 1), (_modifierState & (0b11 << (offset & ~1))) != 0);
+        }
+
+        State.WriteDigital((int)key, pressed);
     }
 }
