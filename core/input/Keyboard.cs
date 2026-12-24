@@ -1,4 +1,4 @@
-using System;
+using System.ComponentModel;
 
 namespace Prisma.Core.Input;
 
@@ -70,7 +70,7 @@ public sealed class Keyboard : InputDevice
     /// </summary>
     /// <param name="key">The key associated with the control to access.</param>
     /// <returns>A <see cref="KeyControl"/> for the specified key.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">
+    /// <exception cref="InvalidEnumArgumentException">
     /// <paramref name="key"/> is invalid or does not correspond to an actual key.
     /// </exception>
     public KeyControl this[KeyCode key]
@@ -79,7 +79,7 @@ public sealed class Keyboard : InputDevice
         {
             if (key is <= KeyCode.None or >= KeyCode.Count)
             {
-                throw new ArgumentOutOfRangeException(nameof(key), key, "Invalid or unknown key.");
+                throw new InvalidEnumArgumentException(nameof(key), (int)key, typeof(KeyCode));
             }
 
             return _keys[(int)key];
