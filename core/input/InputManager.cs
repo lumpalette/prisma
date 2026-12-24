@@ -29,7 +29,7 @@ public sealed class InputManager : IDisposable
     {
         _tree = tree;
 
-        tree.Root.WindowInput
+        tree.Root.WindowInput += EnqueueWindowInput;
 
         Keyboard = AddDevice(new Keyboard(NextDeviceId(), (int)InputEvent.DeviceIdKeyboard, "Keyboard"));
     }
@@ -113,6 +113,9 @@ public sealed class InputManager : IDisposable
     /// </returns>
     /// <exception cref="ArgumentException"><paramref name="device"/> is native.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="device"/> is <see langword="null"/>.</exception>
+    /// <remarks>
+    /// The device state is immediately reset after the device is removed.
+    /// </remarks>
     public bool RemoveVirtualDevice(InputDevice device)
     {
         ArgumentNullException.ThrowIfNull(device);
@@ -152,5 +155,9 @@ public sealed class InputManager : IDisposable
     private int NextDeviceId()
     {
         return ++_currentDeviceId;
+    }
+
+    private void EnqueueWindowInput(InputEvent @event)
+    {
     }
 }
