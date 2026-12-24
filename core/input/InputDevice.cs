@@ -74,8 +74,9 @@ public closed class InputDevice
     /// Gets the human-readable name of the device.
     /// </summary>
     /// <remarks>
-    /// For native devices, this is the product name reported by the engine. Note that this name is not unique, as
-    /// devices of the same model share the same name.
+    /// For native devices, this is the product name reported by the engine, if available; for virtual devices, this is
+    /// the name specified when the device was created. Note that this name is not unique, as devices of the same model
+    /// share the same name.
     /// </remarks>
     public string Name { get; }
 
