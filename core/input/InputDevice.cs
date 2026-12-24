@@ -16,6 +16,11 @@ namespace Prisma.Core.Input;
 /// new device with a new <see cref="Id"/> assigned.
 /// </para>
 /// <para>
+/// There are two types of devices: a <b>native device</b> represents hardware exposed by the engine, which drives its
+/// state. On the other hand, a <b>virtual device</b> is a device manually added through the <see cref="InputManager"/>
+/// and its state is driven by code.
+/// </para>
+/// <para>
 /// External code cannot extend this class; the system supports a fixed set of device types determined by the engine.
 /// </para>
 /// </remarks>
@@ -64,10 +69,6 @@ public closed class InputDevice
     /// Gets a value indicating whether the device was reported by the engine.
     /// </summary>
     /// <value><see langword="true"/> if the device is native; <see langword="false"/> if it is virtual.</value>
-    /// <remarks>
-    /// Native devices are added to the system when reported by the engine, whereas virtual devices are added manually
-    /// through the <see cref="InputManager"/>.
-    /// </remarks>
     public bool IsNative => NativeId >= 0;
 
     /// <summary>

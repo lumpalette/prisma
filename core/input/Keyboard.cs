@@ -16,7 +16,7 @@ namespace Prisma.Core.Input;
 /// regardless of whether or not the hardware possesses the corresponding key.
 /// </para>
 /// </remarks>
-public sealed class Keyboard : InputDevice
+public sealed class Keyboard : InputDevice, IVirtualizableDevice<Keyboard>
 {
     private const int SynthCount = 4; // Shift, Ctrl, Alt and Meta.
     private const int SynthOffset = (int)KeyCode.Count;
@@ -115,5 +115,10 @@ public sealed class Keyboard : InputDevice
     private protected override void OnStateCleared()
     {
         _modifierState = 0;
+    }
+
+    static Keyboard IVirtualizableDevice<Keyboard>.Instantiate(int id, string name)
+    {
+        return new Keyboard(id, InputManager.VirtualDeviceNativeId, name);
     }
 }

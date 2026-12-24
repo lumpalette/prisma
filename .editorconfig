@@ -31,6 +31,8 @@ indent_size = 4
 
 #### Code Analysis ####
 
+# Use generic event handler instances
+dotnet_diagnostic.CA1003.severity = none
 # Validate arguments of public methods
 dotnet_diagnostic.CA1062.severity = none
 # Identifiers should not match keywords
