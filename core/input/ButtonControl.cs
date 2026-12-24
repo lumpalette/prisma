@@ -13,6 +13,12 @@ public class ButtonControl : InputControl<bool>
         _stateIndex = stateIndex;
     }
 
+    /// <remarks>
+    /// This property is an alias for <see cref="Value"/> provided for readability.
+    /// </remarks>
+    /// <inheritdoc cref="Value" path="/summary"/>
+    public bool IsPressed => Value;
+
     /// <summary>
     /// Gets a value indicating whether the button was pressed during the last input update.
     /// </summary>
@@ -26,6 +32,9 @@ public class ButtonControl : InputControl<bool>
     /// <summary>
     /// Gets a value indicating whether the button is pressed as of the last input update.
     /// </summary>
+    /// <remarks>
+    /// Consider using <see cref="IsPressed"/> for improved readability.
+    /// </remarks>
     public override bool Value => Device.State.ReadDigital(_stateIndex);
 
     /// <summary>
