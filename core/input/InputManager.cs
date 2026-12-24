@@ -29,6 +29,8 @@ public sealed class InputManager : IDisposable
     {
         _tree = tree;
 
+        tree.Root.WindowInput
+
         Keyboard = AddDevice(new Keyboard(NextDeviceId(), (int)InputEvent.DeviceIdKeyboard, "Keyboard"));
     }
 
@@ -74,7 +76,8 @@ public sealed class InputManager : IDisposable
     /// <typeparamref name="TDevice"/>.
     /// </para>
     /// <para>
-    /// The device remains in the system until it is explicitly removed with <see cref="RemoveDevice(InputDevice)"/>.
+    /// The device remains in the system until it is explicitly removed with
+    /// <see cref="RemoveVirtualDevice(InputDevice)"/>.
     /// </para>
     /// </remarks>
     public TDevice AddVirtualDevice<TDevice>()
@@ -89,7 +92,8 @@ public sealed class InputManager : IDisposable
     /// <param name="deviceName">The name for the new device.</param>
     /// <exception cref="ArgumentNullException"><paramref name="deviceName"/> is <see langword="null"/>.</exception>
     /// <remarks>
-    /// The device remains in the system until it is explicitly removed with <see cref="RemoveDevice(InputDevice)"/>.
+    /// The device remains in the system until it is explicitly removed with
+    /// <see cref="RemoveVirtualDevice(InputDevice)"/>.
     /// </remarks>
     /// <inheritdoc cref="AddVirtualDevice{TDevice}()" path="/typeparam"/>
     /// <inheritdoc cref="AddVirtualDevice{TDevice}()" path="/returns"/>
