@@ -178,6 +178,52 @@ public sealed class InputSystem : IDisposable
     }
 
     /// <summary>
+    /// Gets the <see cref="InputDevice"/> with the specified ID.
+    /// </summary>
+    /// <param name="id">The ID of the device to get.</param>
+    /// <returns>The matching <see cref="InputDevice"/>, if found; otherwise, <see langword="null"/>.</returns>
+    public InputDevice? GetDeviceFromId(int id)
+    {
+        if (id > InvalidDeviceId)
+        {
+            foreach (var device in _devices)
+            {
+                if (device.Id == id)
+                {
+                    return device;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the native <see cref="InputDevice"/> with the specified native ID.
+    /// </summary>
+    /// <param name="nativeId">The native ID of the device to get.</param>
+    /// <returns>The matching <see cref="InputDevice"/>, if found; otherwise, <see langword="null"/>.</returns>
+    /// <remarks>
+    /// This never returns virtual devices; if <paramref name="nativeId"/> is negative, a <see langword="null"/> value
+    /// is returned.
+    /// </remarks>
+    public InputDevice? GetDeviceFromNativeId(int nativeId)
+    {
+        if (nativeId >= 0)
+        {
+            foreach (var device in _devices)
+            {
+                if (device.NativeId == nativeId)
+                {
+                    return device;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Stop listening for input from the attached <see cref="SceneTree"/>.
     /// </summary>
     public void Dispose()
