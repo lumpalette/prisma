@@ -15,7 +15,7 @@ public sealed class InputSystem : IDisposable
     public const int InvalidDeviceId = -1;
 
     // Native ID shared by all virtual devices. The value itself does not matter; it only matters that is it negative.
-    internal const int VirtualDeviceNativeId = -1;
+    private const int VirtualDeviceNativeId = -1;
 
     private readonly SceneTree _tree;
     private readonly List<InputDevice> _devices = [];
@@ -28,8 +28,6 @@ public sealed class InputSystem : IDisposable
     public InputSystem(SceneTree tree)
     {
         _tree = tree;
-
-        tree.Root.WindowInput += EnqueueWindowInput;
 
         Keyboard = AddDevice(new Keyboard(NextDeviceId(), (int)InputEvent.DeviceIdKeyboard, "Keyboard"));
     }
@@ -57,13 +55,6 @@ public sealed class InputSystem : IDisposable
     /// is always available and this always return a valid instance.
     /// </remarks>
     public Keyboard Keyboard { get; }
-
-    /// <summary>
-    /// Stop listening for input from the attached <see cref="SceneTree"/>.
-    /// </summary>
-    public void Dispose()
-    {
-    }
 
     /// <summary>
     /// Instantiates a new virtual <typeparamref name="TDevice"/> and adds it to the system.
@@ -101,7 +92,8 @@ public sealed class InputSystem : IDisposable
         where TDevice : InputDevice, IVirtualizableDevice<TDevice>
     {
         ArgumentNullException.ThrowIfNull(deviceName);
-        return AddDevice(TDevice.Instantiate(NextDeviceId(), deviceName));
+
+        return AddDevice(TDevice.Instantiate(NextDeviceId(), VirtualDeviceNativeId, deviceName));
     }
 
     /// <summary>
@@ -126,6 +118,13 @@ public sealed class InputSystem : IDisposable
         }
 
         return RemoveDevice(device);
+    }
+
+    /// <summary>
+    /// Stop listening for input from the attached <see cref="SceneTree"/>.
+    /// </summary>
+    public void Dispose()
+    {
     }
 
     private TDevice AddDevice<TDevice>(TDevice device) where TDevice : InputDevice
@@ -155,9 +154,5 @@ public sealed class InputSystem : IDisposable
     private int NextDeviceId()
     {
         return ++_currentDeviceId;
-    }
-
-    private void EnqueueWindowInput(InputEvent @event)
-    {
     }
 }

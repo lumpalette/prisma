@@ -146,13 +146,13 @@ public closed class InputDevice
         OnStateCleared();
     }
 
+    // A callback invoked when the device state is reset or released.
     private protected virtual void OnStateCleared()
     {
     }
 
     // Every control defined by the device must be registered, even synthetic ones.
-    private protected TControl AddControl<TControl>(TControl control)
-        where TControl : InputControl
+    private protected TControl AddControl<TControl>(TControl control) where TControl : InputControl
     {
         _controlsByName.Add(control.Name, control);
         _controls.Add(control);

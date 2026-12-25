@@ -7,5 +7,5 @@ namespace Prisma.Core.Input;
 public interface IVirtualizableDevice<TSelf>
     where TSelf : InputDevice, IVirtualizableDevice<TSelf>
 {
-    internal static abstract TSelf Instantiate(int id, string name);
+    internal static abstract TSelf Instantiate(int id, int nativeId, string name);
 }
