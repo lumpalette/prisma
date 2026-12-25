@@ -11,13 +11,13 @@ public sealed partial class Game : Node
 {
     private static Game? s_instance;
 
-    private InputManager? _input;
+    private InputSystem? _input;
 
     /// <summary>
     /// Gets access to the input system interface.
     /// </summary>
     /// <exception cref="InvalidOperationException">The autoload is not in the scene tree.</exception>
-    public static InputManager Input => GetInstance()._input!;
+    public static InputSystem Input => GetInstance()._input!;
 
     /// <inheritdoc/>
     public override void _EnterTree()
@@ -28,7 +28,7 @@ public sealed partial class Game : Node
             return;
         }
 
-        _input = new InputManager(GetTree());
+        _input = new InputSystem(GetTree());
 
         s_instance = this;
     }

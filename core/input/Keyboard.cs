@@ -119,6 +119,6 @@ public sealed class Keyboard : InputDevice, IVirtualizableDevice<Keyboard>
 
     static Keyboard IVirtualizableDevice<Keyboard>.Instantiate(int id, string name)
     {
-        return new Keyboard(id, InputManager.VirtualDeviceNativeId, name);
+        return new Keyboard(id, InputSystem.VirtualDeviceNativeId, name);
     }
 }

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Prisma.Core.Input;
 
 /// <summary>
-/// Serves as the base class for input devices supported by the system.
+/// Serves as the base class for input devices supported by the input system.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,8 +17,8 @@ namespace Prisma.Core.Input;
 /// </para>
 /// <para>
 /// There are two types of devices: a <b>native device</b> represents hardware exposed by the engine, which drives its
-/// state. On the other hand, a <b>virtual device</b> is a device manually added through the <see cref="InputManager"/>
-/// and its state is driven by code.
+/// state. On the other hand, a <b>virtual device</b> is added to the system manually, and its state is driven by
+/// queuing events via the <see cref="InputSystem"/> API.
 /// </para>
 /// <para>
 /// External code cannot extend this class; the system supports a fixed set of device types determined by the engine.

@@ -7,7 +7,7 @@ namespace Prisma.Core.Input;
 /// <summary>
 /// Represents the input system itself: manages device connections, state updates and input users.
 /// </summary>
-public sealed class InputManager : IDisposable
+public sealed class InputSystem : IDisposable
 {
     /// <summary>
     /// Device ID for an invalid device. The system never assigns this ID to any instance.
@@ -22,10 +22,10 @@ public sealed class InputManager : IDisposable
     private int _currentDeviceId = InvalidDeviceId;
 
     /// <summary>
-    /// Creates a new <see cref="InputManager"/> that listens to the input of the specified <see cref="SceneTree"/>.
+    /// Instantiates a new <see cref="InputSystem"/> that listens for input of the specified <see cref="SceneTree"/>.
     /// </summary>
-    /// <param name="tree">The scene tree that the manager will listen to.</param>
-    public InputManager(SceneTree tree)
+    /// <param name="tree">The scene tree that receives user input.</param>
+    public InputSystem(SceneTree tree)
     {
         _tree = tree;
 
@@ -66,7 +66,7 @@ public sealed class InputManager : IDisposable
     }
 
     /// <summary>
-    /// Creates a new virtual <typeparamref name="TDevice"/> and adds it to the system.
+    /// Instantiates a new virtual <typeparamref name="TDevice"/> and adds it to the system.
     /// </summary>
     /// <typeparam name="TDevice">The type of <see cref="InputDevice"/> to add.</typeparam>
     /// <returns>The newly added <typeparamref name="TDevice"/> instance.</returns>
@@ -87,7 +87,7 @@ public sealed class InputManager : IDisposable
     }
 
     /// <summary>
-    /// Creates a new virtual <typeparamref name="TDevice"/> with the specified name and adds it to the system.
+    /// Instantiates a new virtual <typeparamref name="TDevice"/> with the specified name and adds it to the system.
     /// </summary>
     /// <param name="deviceName">The name for the new device.</param>
     /// <exception cref="ArgumentNullException"><paramref name="deviceName"/> is <see langword="null"/>.</exception>
