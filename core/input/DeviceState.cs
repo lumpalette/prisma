@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace Prisma.Core.Input;
 
 // A memory block that describes the state of the controls of an input device.
-internal readonly struct DeviceState
+internal class DeviceState
 {
     //
     // The blob (bleb) of memory has the following layout:
@@ -31,6 +31,9 @@ internal readonly struct DeviceState
 
         _bleb = new ulong[BlockSize * 2];
     }
+
+    public event Action? Released;
+    public event Action? Reset;
 
     private int DigitalWords { get; }
     private int AnalogWords { get; }
@@ -58,11 +61,13 @@ internal readonly struct DeviceState
         }
 
         Array.Clear(_bleb, AnalogOffset, AnalogWords);
+        Released?.Invoke();
     }
 
-    public void Reset()
+    public void ResetAll()
     {
         Array.Clear(_bleb);
+        Reset?.Invoke();
     }
 
     // --- Digital controls ---

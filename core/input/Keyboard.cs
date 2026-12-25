@@ -38,6 +38,9 @@ public sealed class Keyboard : InputDevice, IVirtualizableDevice<Keyboard>
         AltKey = AddControl(new ButtonControl(this, SynthOffset + 2, "Alt") { IsSynthetic = true });
         MetaKey = AddControl(new ButtonControl(this, SynthOffset + 3, "Meta") { IsSynthetic = true });
         AnyKey = AddControl(new AnyButtonControl(this, "Any", "Any Key") { IsSynthetic = true });
+
+        State.Released += ClearModifiers;
+        State.Reset += ClearModifiers;
     }
 
     /// <summary>
@@ -112,7 +115,15 @@ public sealed class Keyboard : InputDevice, IVirtualizableDevice<Keyboard>
         State.WriteDigital((int)key, pressed);
     }
 
-    private protected override void OnStateCleared()
+    internal override void HandleEvent(in Event e)
+    {
+        if (e.Type == EventType.Digital)
+        {
+            SetKeyPressed((KeyCode)e.ControlIndex, e.Data1 == 1.0F);
+        }
+    }
+
+    private void ClearModifiers()
     {
         _modifierState = 0;
     }

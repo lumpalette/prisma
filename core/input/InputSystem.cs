@@ -19,15 +19,31 @@ public sealed class InputSystem : IDisposable
 
     private readonly SceneTree _tree;
     private readonly List<InputDevice> _devices = [];
+    private readonly Queue<Event> _eventQueue = [];
+
     private int _currentDeviceId = InvalidDeviceId;
+    private bool _disposed;
 
     /// <summary>
     /// Instantiates a new <see cref="InputSystem"/> that listens for input of the specified <see cref="SceneTree"/>.
     /// </summary>
     /// <param name="tree">The scene tree that receives user input.</param>
-    public InputSystem(SceneTree tree)
+    /// <param name="updateMode">Initial update mode configuration for the system.</param>
+    public InputSystem(SceneTree tree, InputUpdateMode updateMode)
     {
         _tree = tree;
+
+        tree.Root.WindowInput += EnqueueWindowInput;
+        tree.Root.FocusExited += EnqueueReleaseForNatives;
+
+        if (UpdateMode != updateMode)
+        {
+            UpdateMode = updateMode;
+        }
+        else
+        {
+            SetUpdateConnection(connected: true);
+        }
 
         Keyboard = AddDevice(new Keyboard(NextDeviceId(), (int)InputEvent.DeviceIdKeyboard, "Keyboard"));
     }
@@ -48,6 +64,27 @@ public sealed class InputSystem : IDisposable
     public IReadOnlyList<InputDevice> Devices => _devices;
 
     /// <summary>
+    /// Gets or sets the update mode in which the system is currently running.
+    /// </summary>
+    public InputUpdateMode UpdateMode
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            SetUpdateConnection(connected: false);
+
+            field = value;
+
+            SetUpdateConnection(connected: true);
+        }
+    }
+
+    /// <summary>
     /// Gets the keyboard currently connected to the computer.
     /// </summary>
     /// <remarks>
@@ -55,6 +92,16 @@ public sealed class InputSystem : IDisposable
     /// is always available and this always return a valid instance.
     /// </remarks>
     public Keyboard Keyboard { get; }
+
+    public void Update()
+    {
+        if (UpdateMode != InputUpdateMode.UpdateManually)
+        {
+            throw new InvalidOperationException();
+        }
+
+        ProcessEventQueue();
+    }
 
     /// <summary>
     /// Instantiates a new virtual <typeparamref name="TDevice"/> and adds it to the system.
@@ -125,6 +172,17 @@ public sealed class InputSystem : IDisposable
     /// </summary>
     public void Dispose()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _tree.Root.WindowInput -= EnqueueWindowInput;
+        _tree.Root.FocusExited -= EnqueueReleaseForNatives;
+
+        SetUpdateConnection(connected: false);
+
+        _disposed = true;
     }
 
     private TDevice AddDevice<TDevice>(TDevice device) where TDevice : InputDevice
@@ -144,7 +202,7 @@ public sealed class InputSystem : IDisposable
 
         if (removed)
         {
-            device.Reset();
+            device.State.ResetAll();
             DeviceRemoved?.Invoke(device);
         }
 
@@ -154,5 +212,86 @@ public sealed class InputSystem : IDisposable
     private int NextDeviceId()
     {
         return ++_currentDeviceId;
+    }
+
+    private void EnqueueWindowInput(InputEvent @event)
+    {
+        switch (@event)
+        {
+            // --- Keyboard ---
+            case InputEventKey key:
+                _eventQueue.Enqueue(new Event
+                {
+                    Type = EventType.Digital,
+                    Device = Keyboard,
+                    Timestamp = Time.GetTicksUsec(),
+                    ControlIndex = (int)KeyCodeConverter.ToCode(key.PhysicalKeycode, key.Location),
+                    Data1 = key.Pressed ? 1.0F : 0.0F
+                });
+                break;
+        }
+    }
+
+    private void ProcessEventQueue()
+    {
+        while (_eventQueue.TryDequeue(out var e))
+        {
+            if (e.Type != EventType.Release)
+            {
+                e.Device.HandleEvent(e);
+            }
+            else
+            {
+                e.Device.State.Release();
+            }
+        }
+
+        foreach (var device in _devices)
+        {
+            device.State.Snapshot();
+        }
+    }
+
+    private void SetUpdateConnection(bool connected)
+    {
+        switch (UpdateMode)
+        {
+            case InputUpdateMode.UpdateInProcess:
+                if (connected)
+                {
+                    _tree.ProcessFrame += ProcessEventQueue;
+                }
+                else
+                {
+                    _tree.ProcessFrame -= ProcessEventQueue;
+                }
+                break;
+            case InputUpdateMode.UpdateInPhysics:
+                if (connected)
+                {
+                    _tree.PhysicsFrame += ProcessEventQueue;
+                }
+                else
+                {
+                    _tree.PhysicsFrame -= ProcessEventQueue;
+                }
+                break;
+        }
+    }
+
+    private void EnqueueReleaseForNatives()
+    {
+        foreach (var device in _devices)
+        {
+            if (device.IsNative)
+            {
+                _eventQueue.Enqueue(new Event
+                {
+                    Type = EventType.Release,
+                    Device = device,
+                    Timestamp = Time.GetTicksUsec()
+                });
+            }
+        }
     }
 }

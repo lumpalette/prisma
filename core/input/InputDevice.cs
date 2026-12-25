@@ -95,7 +95,7 @@ public closed class InputDevice
         {
             if (field && !value)
             {
-                Reset();
+                State.ResetAll();
             }
 
             field = value;
@@ -134,22 +134,8 @@ public closed class InputDevice
     // This is internal instead of private protected because controls need to access it.
     internal DeviceState State { get; }
 
-    internal void Release()
-    {
-        State.Release();
-        OnStateCleared();
-    }
-
-    internal void Reset()
-    {
-        State.Reset();
-        OnStateCleared();
-    }
-
-    // A callback invoked when the device state is reset or released.
-    private protected virtual void OnStateCleared()
-    {
-    }
+    // Changes the state of the device depending on the received data.
+    internal abstract void HandleEvent(in Event e);
 
     // Every control defined by the device must be registered, even synthetic ones.
     private protected TControl AddControl<TControl>(TControl control) where TControl : InputControl
