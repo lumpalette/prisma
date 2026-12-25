@@ -93,11 +93,21 @@ public sealed class InputSystem : IDisposable
     /// </remarks>
     public Keyboard Keyboard { get; }
 
+    /// <summary>
+    /// Updates the state of the system by processing the input events currently in the event queue.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// <see cref="UpdateMode"/> is not set to <see cref="InputUpdateMode.UpdateManually"/>.
+    /// </exception>
+    /// <remarks>
+    /// This is used to update the system manually. Do not call this method unless the <see cref="UpdateMode"/> is set
+    /// to <see cref="InputUpdateMode.UpdateManually"/>; otherwise, an exception will be thrown.
+    /// </remarks>
     public void Update()
     {
         if (UpdateMode != InputUpdateMode.UpdateManually)
         {
-            throw new InvalidOperationException();
+            throw new InvalidOperationException("Cannot update the system manually unless the UpdateMode is set to UpdateManually.");
         }
 
         ProcessEventQueue();
