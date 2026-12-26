@@ -29,8 +29,11 @@ public sealed class InputSystem : IDisposable
     /// </summary>
     /// <param name="tree">The scene tree that receives user input.</param>
     /// <param name="updateMode">Initial update mode configuration for the system.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="tree"/> is <see langword="null"/>.</exception>
     public InputSystem(SceneTree tree, InputUpdateMode updateMode)
     {
+        ArgumentNullException.ThrowIfNull(tree);
+
         _tree = tree;
 
         tree.Root.WindowInput += EnqueueWindowInput;
