@@ -114,7 +114,7 @@ public closed class InputDevice
     /// <returns>The <see cref="InputControl"/> with the specified name.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException">
-    /// <paramref name="name"/> does not correspond to the name of any control on the device.
+    /// A control with the specified <paramref name="name"/> does not exist on the device.
     /// </exception>
     public InputControl this[string name]
     {
@@ -124,7 +124,7 @@ public closed class InputDevice
 
             if (!_controlsByName.TryGetValue(name, out var control))
             {
-                throw new KeyNotFoundException($"The device does not have any control named '{name}'.");
+                throw new KeyNotFoundException($"Device '{Name}' (ID: {Id}) does not have a control named '{name}'.");
             }
 
             return control;

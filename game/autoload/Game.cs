@@ -16,7 +16,7 @@ public sealed partial class Game : Node
     /// <summary>
     /// Gets access to the input system interface.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The autoload is not in the scene tree.</exception>
+    /// <exception cref="InvalidOperationException"><see cref="Game"/> is not in the scene tree.</exception>
     public static InputSystem Input => GetInstance()._input!;
 
     /// <inheritdoc/>
@@ -50,7 +50,7 @@ public sealed partial class Game : Node
     {
         if (s_instance is null)
         {
-            throw new InvalidOperationException("Cannot access the Game autoload because it is not in the scene tree.");
+            throw new InvalidOperationException("The Game autoload is not in the scene tree.");
         }
 
         return s_instance;

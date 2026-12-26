@@ -82,7 +82,7 @@ public sealed class Keyboard : InputDevice, IVirtualizableDevice<Keyboard>
         {
             if (key is <= KeyCode.None or >= KeyCode.Count)
             {
-                throw new InvalidEnumArgumentException(nameof(key), (int)key, typeof(KeyCode));
+                throw new InvalidEnumArgumentException($"'{key}' is not a valid key.");
             }
 
             return _keys[(int)key];

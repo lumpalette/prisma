@@ -14,7 +14,7 @@ public sealed class InputSystem : IDisposable
     /// </summary>
     public const int InvalidDeviceId = -1;
 
-    // Native ID shared by all virtual devices. The value itself does not matter; it only matters that is it negative.
+    // Native ID shared by all virtual devices. The value itself does not matter; it only matters that it is negative.
     private const int VirtualDeviceNativeId = -1;
 
     private readonly SceneTree _tree;
@@ -69,7 +69,7 @@ public sealed class InputSystem : IDisposable
     /// <summary>
     /// Gets or sets the update mode in which the system is currently running.
     /// </summary>
-    /// <exception cref="ObjectDisposedException">The property is set after the system has been disposed.</exception>
+    /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     public InputUpdateMode UpdateMode
     {
         get;
@@ -95,7 +95,7 @@ public sealed class InputSystem : IDisposable
     /// </summary>
     /// <remarks>
     /// Due to engine limitations, the system cannot check if a physical keyboard is actually connected. It assumes one
-    /// is always available and this always return a valid instance.
+    /// is always available and this always returns a valid instance.
     /// </remarks>
     public Keyboard Keyboard { get; }
 
@@ -105,7 +105,7 @@ public sealed class InputSystem : IDisposable
     /// <exception cref="InvalidOperationException">
     /// <see cref="UpdateMode"/> is not set to <see cref="InputUpdateMode.UpdateManually"/>.
     /// </exception>
-    /// <exception cref="ObjectDisposedException">The method is called after the system has been disposed.</exception>
+    /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     /// <remarks>
     /// This is used to update the system manually. Do not call this method unless the <see cref="UpdateMode"/> is set
     /// to <see cref="InputUpdateMode.UpdateManually"/>; otherwise, an exception will be thrown.
@@ -116,7 +116,7 @@ public sealed class InputSystem : IDisposable
 
         if (UpdateMode != InputUpdateMode.UpdateManually)
         {
-            throw new InvalidOperationException("Cannot update the system manually unless the UpdateMode is set to UpdateManually.");
+            throw new InvalidOperationException("Cannot update the system manually unless UpdateMode is set to UpdateManually.");
         }
 
         ProcessEventQueue();
@@ -127,7 +127,7 @@ public sealed class InputSystem : IDisposable
     /// </summary>
     /// <typeparam name="TDevice">The type of <see cref="InputDevice"/> to add.</typeparam>
     /// <returns>The newly added <typeparamref name="TDevice"/> instance.</returns>
-    /// <exception cref="ObjectDisposedException">The method is called after the system has been disposed.</exception>
+    /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     /// <remarks>
     /// <para>
     /// The device is assigned a default name in the format "Virtual <c>{Name}</c>", where <c>{Name}</c> is the name of
@@ -150,7 +150,7 @@ public sealed class InputSystem : IDisposable
     /// </summary>
     /// <param name="deviceName">The name for the new device.</param>
     /// <exception cref="ArgumentNullException"><paramref name="deviceName"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ObjectDisposedException">The method is called after the system has been disposed.</exception>
+    /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     /// <remarks>
     /// The device remains added until it is explicitly removed with <see cref="RemoveVirtualDevice(InputDevice)"/>.
     /// </remarks>
@@ -174,7 +174,7 @@ public sealed class InputSystem : IDisposable
     /// </returns>
     /// <exception cref="ArgumentException"><paramref name="device"/> is native.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="device"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ObjectDisposedException">The method is called after the system has been disposed.</exception>
+    /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     /// <remarks>
     /// The device state is immediately reset after the device is removed.
     /// </remarks>
@@ -185,7 +185,7 @@ public sealed class InputSystem : IDisposable
 
         if (device.IsNative)
         {
-            throw new ArgumentException("Cannot remove a native device.");
+            throw new ArgumentException("Cannot remove a native device.", nameof(device));
         }
 
         return RemoveDevice(device);
@@ -196,7 +196,7 @@ public sealed class InputSystem : IDisposable
     /// </summary>
     /// <param name="id">The ID of the device to get.</param>
     /// <returns>The matching <see cref="InputDevice"/>, if found; otherwise, <see langword="null"/>.</returns>
-    /// <exception cref="ObjectDisposedException">The method is called after the system has been disposed.</exception>
+    /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     public InputDevice? GetDeviceFromId(int id)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -220,7 +220,7 @@ public sealed class InputSystem : IDisposable
     /// </summary>
     /// <param name="nativeId">The native ID of the device to get.</param>
     /// <returns>The matching <see cref="InputDevice"/>, if found; otherwise, <see langword="null"/>.</returns>
-    /// <exception cref="ObjectDisposedException">The method is called after the system has been disposed.</exception>
+    /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     /// <remarks>
     /// This never returns virtual devices; if <paramref name="nativeId"/> is negative, a <see langword="null"/> value
     /// is returned.
@@ -244,7 +244,7 @@ public sealed class InputSystem : IDisposable
     }
 
     /// <summary>
-    /// Stop listening for input from the attached <see cref="SceneTree"/>.
+    /// Stops listening for input from the attached <see cref="SceneTree"/>.
     /// </summary>
     public void Dispose()
     {
