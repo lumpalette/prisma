@@ -312,6 +312,11 @@ public sealed class InputSystem : IDisposable
     {
         while (_eventQueue.TryDequeue(out var e))
         {
+            if (!e.Device.IsEnabled)
+            {
+                continue;
+            }
+
             if (e.Type != EventType.Release)
             {
                 e.Device.HandleEvent(e);
