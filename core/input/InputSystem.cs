@@ -149,8 +149,7 @@ public sealed class InputSystem : IDisposable
     /// <exception cref="ArgumentNullException"><paramref name="deviceName"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">The method is called after the system has been disposed.</exception>
     /// <remarks>
-    /// The device remains in the system until it is explicitly removed with
-    /// <see cref="RemoveVirtualDevice(InputDevice)"/>.
+    /// The device remains added until it is explicitly removed with <see cref="RemoveVirtualDevice(InputDevice)"/>.
     /// </remarks>
     /// <inheritdoc cref="AddVirtualDevice{TDevice}()" path="/typeparam"/>
     /// <inheritdoc cref="AddVirtualDevice{TDevice}()" path="/returns"/>
