@@ -64,6 +64,9 @@ public sealed class InputSystem : IDisposable
     /// <summary>
     /// Gets a collection of the <see cref="InputDevice"/> objects currently added to the system.
     /// </summary>
+    /// <remarks>
+    /// This is a live-view: adding or removing devices is automatically reflected in the collection.
+    /// </remarks>
     public IReadOnlyList<InputDevice> Devices => _devices;
 
     /// <summary>
@@ -106,10 +109,6 @@ public sealed class InputSystem : IDisposable
     /// <see cref="UpdateMode"/> is not set to <see cref="InputUpdateMode.UpdateManually"/>.
     /// </exception>
     /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
-    /// <remarks>
-    /// This is used to update the system manually. Do not call this method unless the <see cref="UpdateMode"/> is set
-    /// to <see cref="InputUpdateMode.UpdateManually"/>; otherwise, an exception will be thrown.
-    /// </remarks>
     public void Update()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -134,8 +133,7 @@ public sealed class InputSystem : IDisposable
     /// <typeparamref name="TDevice"/>.
     /// </para>
     /// <para>
-    /// The device remains in the system until it is explicitly removed with
-    /// <see cref="RemoveVirtualDevice(InputDevice)"/>.
+    /// The device remains added until it is explicitly removed via <see cref="RemoveVirtualDevice(InputDevice)"/>.
     /// </para>
     /// </remarks>
     public TDevice AddVirtualDevice<TDevice>()
@@ -152,7 +150,7 @@ public sealed class InputSystem : IDisposable
     /// <exception cref="ArgumentNullException"><paramref name="deviceName"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     /// <remarks>
-    /// The device remains added until it is explicitly removed with <see cref="RemoveVirtualDevice(InputDevice)"/>.
+    /// The device remains added until it is explicitly removed via <see cref="RemoveVirtualDevice(InputDevice)"/>.
     /// </remarks>
     /// <inheritdoc cref="AddVirtualDevice{TDevice}()" path="/typeparam"/>
     /// <inheritdoc cref="AddVirtualDevice{TDevice}()" path="/returns"/>
@@ -176,7 +174,7 @@ public sealed class InputSystem : IDisposable
     /// <exception cref="ArgumentNullException"><paramref name="device"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     /// <remarks>
-    /// The device state is immediately reset after the device is removed.
+    /// The device state is immediately reset after the device is removed from <see cref="Devices"/>.
     /// </remarks>
     public bool RemoveVirtualDevice(InputDevice device)
     {

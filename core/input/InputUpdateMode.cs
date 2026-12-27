@@ -6,17 +6,17 @@ namespace Prisma.Core.Input;
 public enum InputUpdateMode
 {
     /// <summary>
-    /// The system is automatically updated before every <c>_process</c> callback.
+    /// The system updates automatically before every <c>_process</c> callback.
     /// </summary>
     UpdateInProcess,
 
     /// <summary>
-    /// The system is automatically updated before every <c>_physics_process</c> callback.
+    /// The system updates automatically before every <c>_physics_process</c> callback.
     /// </summary>
     UpdateInPhysics,
 
     /// <summary>
-    /// The system do not update automatically. In this mode, <see cref="InputSystem.Update"/> must be called manually.
+    /// The system does not update automatically. This requires calling <see cref="InputSystem.Update"/> manually.
     /// </summary>
     UpdateManually,
 }
