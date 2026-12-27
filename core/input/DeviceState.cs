@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace Prisma.Core.Input;
 
 // A memory block that describes the state of the controls of an input device.
-internal class DeviceState
+internal sealed class DeviceState
 {
     //
     // The blob (bleb) of memory has the following layout:
