@@ -22,6 +22,7 @@ public sealed class InputSystem : IDisposable
     private readonly Queue<Event> _eventQueue = [];
 
     private int _currentDeviceId = InvalidDeviceId;
+    private InputUpdateMode _updateMode;
     private bool _disposed;
 
     /// <summary>
@@ -39,14 +40,8 @@ public sealed class InputSystem : IDisposable
         tree.Root.WindowInput += EnqueueWindowInput;
         tree.Root.FocusExited += EnqueueReleaseForNatives;
 
-        if (UpdateMode != updateMode)
-        {
-            UpdateMode = updateMode;
-        }
-        else
-        {
-            SetUpdateConnection(connected: true);
-        }
+        _updateMode = updateMode;
+        SetUpdateConnection(connected: true);
 
         Keyboard = AddDevice(new Keyboard(NextDeviceId(), (int)InputEvent.DeviceIdKeyboard, "Keyboard"));
     }
@@ -75,21 +70,19 @@ public sealed class InputSystem : IDisposable
     /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     public InputUpdateMode UpdateMode
     {
-        get;
+        get => _updateMode;
         set
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
 
-            if (field == value)
+            if (_updateMode != value)
             {
-                return;
+                SetUpdateConnection(connected: false);
+
+                _updateMode = value;
+
+                SetUpdateConnection(connected: true);
             }
-
-            SetUpdateConnection(connected: false);
-
-            field = value;
-
-            SetUpdateConnection(connected: true);
         }
     }
 
