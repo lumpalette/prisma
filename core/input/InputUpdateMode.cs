@@ -8,15 +8,15 @@ public enum InputUpdateMode
     /// <summary>
     /// The system updates automatically before every <c>_process</c> callback.
     /// </summary>
-    UpdateInProcess,
+    Process,
 
     /// <summary>
     /// The system updates automatically before every <c>_physics_process</c> callback.
     /// </summary>
-    UpdateInPhysics,
+    Physics,
 
     /// <summary>
     /// The system does not update automatically. This requires calling <see cref="InputSystem.Update"/> manually.
     /// </summary>
-    UpdateManually,
+    Manual,
 }

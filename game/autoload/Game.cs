@@ -28,7 +28,7 @@ public sealed partial class Game : Node
             return;
         }
 
-        _input = new InputSystem(GetTree(), InputUpdateMode.UpdateInProcess);
+        _input = new InputSystem(GetTree(), InputUpdateMode.Process);
 
         s_instance = this;
     }

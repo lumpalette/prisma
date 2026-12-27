@@ -99,16 +99,16 @@ public sealed class InputSystem : IDisposable
     /// Updates the state of the system by processing the input events currently in the event queue.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// <see cref="UpdateMode"/> is not set to <see cref="InputUpdateMode.UpdateManually"/>.
+    /// <see cref="UpdateMode"/> is not set to <see cref="InputUpdateMode.Manual"/>.
     /// </exception>
     /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     public void Update()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        if (UpdateMode != InputUpdateMode.UpdateManually)
+        if (UpdateMode != InputUpdateMode.Manual)
         {
-            throw new InvalidOperationException("Cannot update the system manually unless UpdateMode is set to UpdateManually.");
+            throw new InvalidOperationException("Cannot update the system manually unless UpdateMode is set to Manual.");
         }
 
         ProcessEventQueue();
@@ -328,7 +328,7 @@ public sealed class InputSystem : IDisposable
     {
         switch (UpdateMode)
         {
-            case InputUpdateMode.UpdateInProcess:
+            case InputUpdateMode.Process:
                 if (connected)
                 {
                     _tree.ProcessFrame += ProcessEventQueue;
@@ -338,7 +338,7 @@ public sealed class InputSystem : IDisposable
                     _tree.ProcessFrame -= ProcessEventQueue;
                 }
                 break;
-            case InputUpdateMode.UpdateInPhysics:
+            case InputUpdateMode.Physics:
                 if (connected)
                 {
                     _tree.PhysicsFrame += ProcessEventQueue;
