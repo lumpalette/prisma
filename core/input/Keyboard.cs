@@ -40,7 +40,7 @@ public sealed class Keyboard : InputDevice, IVirtualizableDevice<Keyboard>
         AnyKey = AddControl(new AnyButtonControl(this, "Any", "Any Key") { IsSynthetic = true });
 
         State.Released += ClearModifiers;
-        State.Reset += ClearModifiers;
+        State.WasReset += ClearModifiers;
     }
 
     /// <summary>

@@ -95,7 +95,7 @@ public closed class InputDevice
         {
             if (field && !value)
             {
-                State.ResetAll();
+                State.Reset();
             }
 
             field = value;

@@ -33,7 +33,7 @@ internal sealed class DeviceState
     }
 
     public event Action? Released;
-    public event Action? Reset;
+    public event Action? WasReset;
 
     private int DigitalWords { get; }
     private int AnalogWords { get; }
@@ -64,10 +64,10 @@ internal sealed class DeviceState
         Released?.Invoke();
     }
 
-    public void ResetAll()
+    public void Reset()
     {
         Array.Clear(_bleb);
-        Reset?.Invoke();
+        WasReset?.Invoke();
     }
 
     // --- Digital controls ---
