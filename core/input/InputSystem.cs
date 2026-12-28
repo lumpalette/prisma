@@ -132,7 +132,6 @@ public sealed class InputSystem : IDisposable
     public TDevice AddVirtualDevice<TDevice>()
         where TDevice : InputDevice, IVirtualizableDevice<TDevice>
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
         return AddVirtualDevice<TDevice>($"Virtual {typeof(TDevice).Name}");
     }
 
@@ -150,8 +149,8 @@ public sealed class InputSystem : IDisposable
     public TDevice AddVirtualDevice<TDevice>(string deviceName)
         where TDevice : InputDevice, IVirtualizableDevice<TDevice>
     {
-        ArgumentNullException.ThrowIfNull(deviceName);
         ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(deviceName);
 
         return AddDevice(TDevice.Instantiate(NextDeviceId(), VirtualDeviceNativeId, deviceName));
     }
@@ -171,8 +170,8 @@ public sealed class InputSystem : IDisposable
     /// </remarks>
     public bool RemoveVirtualDevice(InputDevice device)
     {
-        ArgumentNullException.ThrowIfNull(device);
         ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(device);
 
         if (device.IsNative)
         {
@@ -187,11 +186,8 @@ public sealed class InputSystem : IDisposable
     /// </summary>
     /// <param name="id">The ID of the device to get.</param>
     /// <returns>The matching <see cref="InputDevice"/>, if found; otherwise, <see langword="null"/>.</returns>
-    /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     public InputDevice? GetDeviceFromId(int id)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-
         if (id > InvalidDeviceId)
         {
             foreach (var device in _devices)
@@ -211,15 +207,12 @@ public sealed class InputSystem : IDisposable
     /// </summary>
     /// <param name="nativeId">The native ID of the device to get.</param>
     /// <returns>The matching <see cref="InputDevice"/>, if found; otherwise, <see langword="null"/>.</returns>
-    /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
     /// <remarks>
     /// This never returns virtual devices; if <paramref name="nativeId"/> is negative, a <see langword="null"/> value
     /// is returned.
     /// </remarks>
     public InputDevice? GetDeviceFromNativeId(int nativeId)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-
         if (nativeId >= 0)
         {
             foreach (var device in _devices)
@@ -235,8 +228,19 @@ public sealed class InputSystem : IDisposable
     }
 
     /// <summary>
-    /// Stops listening for input from the attached <see cref="SceneTree"/>.
+    /// Stops listening to the <see cref="SceneTree"/> and shuts down the input system.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When the system is disposed, every device becomes inactive and no longer processes input. Operations that
+    /// modify the state of the system throw an exception. Query operations are still possible, but they may provide
+    /// inaccurate data. 
+    /// </para>
+    /// <para>
+    /// Disposing the system also resets and removes all devices from <see cref="Devices"/> without raising
+    /// <see cref="DeviceRemoved"/>.
+    /// </para>
+    /// </remarks>
     public void Dispose()
     {
         if (_disposed)
@@ -248,6 +252,19 @@ public sealed class InputSystem : IDisposable
         _tree.Root.FocusExited -= EnqueueReleaseForNatives;
 
         SetUpdateConnection(connected: false);
+
+        _eventQueue.Clear();
+
+        // Device state should not be kept after shutting down the system.
+        foreach (var device in _devices)
+        {
+            device.State.Reset();
+        }
+
+        _devices.Clear();
+
+        DeviceAdded = null;
+        DeviceRemoved = null;
 
         _disposed = true;
     }
@@ -269,7 +286,7 @@ public sealed class InputSystem : IDisposable
 
         if (removed)
         {
-            device.State.ResetAll();
+            device.State.Reset();
             DeviceRemoved?.Invoke(device);
         }
 
