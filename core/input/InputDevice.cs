@@ -16,9 +16,9 @@ namespace Prisma.Core.Input;
 /// new device with a new <see cref="Id"/> assigned.
 /// </para>
 /// <para>
-/// There are two types of devices: a <b>native device</b> represents hardware exposed by the engine, which drives its
-/// state. On the other hand, a <b>virtual device</b> is added to the system manually, and its state is driven by
-/// queuing events via the <see cref="InputSystem"/> API.
+/// The state of a device is driven by the system's event queue. <b>Native devices</b> represent hardware reported by
+/// the engine, which automatically queues events for them. On the other hand, <b>Virtual devices</b> are entirely
+/// software-simulated, meaning their state is driven by events queued via code.
 /// </para>
 /// <para>
 /// External code cannot extend this class; the system supports a fixed set of device types determined by the engine.

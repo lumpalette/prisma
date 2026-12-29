@@ -182,6 +182,42 @@ public sealed class InputSystem : IDisposable
     }
 
     /// <summary>
+    /// Queues a <typeparamref name="TEvent"/> to update the state of the specified <typeparamref name="TDevice"/>.
+    /// </summary>
+    /// <typeparam name="TDevice">The type of the device to update.</typeparam>
+    /// <typeparam name="TEvent">The type of the event to queue, must match <typeparamref name="TDevice"/>.</typeparam>
+    /// <param name="device">The device to update.</param>
+    /// <param name="e">The event to queue.</param>
+    /// <exception cref="ArgumentException"><paramref name="device"/> is not added to the system.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="device"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ObjectDisposedException">The system has been disposed.</exception>
+    /// <remarks>
+    /// <para>
+    /// An event is not immediately processed; instead, it is processed during the next input update, as determined by
+    /// <see cref="UpdateMode"/>. The event is discarded if the target device is disabled or removed at that point.
+    /// </para>
+    /// <para>
+    /// This method is not thread-safe and must be called from the main thread.
+    /// </para>
+    /// </remarks>
+    public void QueueEvent<TDevice, TEvent>(TDevice device, TEvent e)
+        where TDevice : InputDevice
+        where TEvent : struct, IDeviceEvent<TDevice>
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(device);
+
+        if (device.Owner != this)
+        {
+            throw new ArgumentException(
+                $"Cannot queue event for device '{device.Name}' (ID: {device.Id}) because it is not added to the system.",
+                nameof(device));
+        }
+
+        _eventQueue.Enqueue(e.GetData(device, Time.GetTicksUsec()));
+    }
+
+    /// <summary>
     /// Gets the <see cref="InputDevice"/> with the specified ID.
     /// </summary>
     /// <param name="id">The ID of the device to get.</param>
