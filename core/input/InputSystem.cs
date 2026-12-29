@@ -258,6 +258,7 @@ public sealed class InputSystem : IDisposable
         // Device state should not be kept after shutting down the system.
         foreach (var device in _devices)
         {
+            device.Owner = null;
             device.State.Reset();
         }
 
@@ -271,9 +272,11 @@ public sealed class InputSystem : IDisposable
 
     private TDevice AddDevice<TDevice>(TDevice device) where TDevice : InputDevice
     {
-        if (!_devices.Contains(device))
+        if (!device.IsAdded)
         {
+            device.Owner = this;
             _devices.Add(device);
+
             DeviceAdded?.Invoke(device);
         }
 
@@ -286,7 +289,9 @@ public sealed class InputSystem : IDisposable
 
         if (removed)
         {
+            device.Owner = null;
             device.State.Reset();
+
             DeviceRemoved?.Invoke(device);
         }
 
@@ -320,7 +325,7 @@ public sealed class InputSystem : IDisposable
     {
         while (_eventQueue.TryDequeue(out var e))
         {
-            if (!e.Device.IsEnabled)
+            if (!e.Device.IsEnabled || !e.Device.IsAdded)
             {
                 continue;
             }

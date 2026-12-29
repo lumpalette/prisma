@@ -103,6 +103,15 @@ public closed class InputDevice
     } = true;
 
     /// <summary>
+    /// Gets a value indicating whether the device is currently added to the system.
+    /// </summary>
+    /// <remarks>
+    /// This property is set to <see langword="false"/> when the device is removed or the the system is disposed.
+    /// Removed devices cannot be added again.
+    /// </remarks>
+    public bool IsAdded => Owner is not null;
+
+    /// <summary>
     /// Gets a collection of the <see cref="InputControl"/> objects that make up the device.
     /// </summary>
     public IReadOnlyList<InputControl> Controls => _controls;
@@ -133,6 +142,9 @@ public closed class InputDevice
 
     // This is internal instead of private protected because controls need to access it.
     internal DeviceState State { get; }
+
+    // Used to differentiate between input systems in case more than one is created for some reason.
+    internal InputSystem? Owner { get; set; }
 
     // Changes the state of the device depending on the received data.
     internal abstract void HandleEvent(in Event e);
