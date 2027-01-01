@@ -95,6 +95,8 @@ public sealed class InputSystem : IDisposable
     /// </remarks>
     public Keyboard Keyboard { get; }
 
+    private static ulong CurrentTime => Time.GetTicksUsec();
+
     /// <summary>
     /// Updates the state of the system by processing the input events currently in the event queue.
     /// </summary>
@@ -214,7 +216,7 @@ public sealed class InputSystem : IDisposable
                 nameof(device));
         }
 
-        _eventQueue.Enqueue(e.GetData(device, Time.GetTicksUsec()));
+        _eventQueue.Enqueue(e.GetData(device, CurrentTime));
     }
 
     /// <summary>
@@ -349,7 +351,7 @@ public sealed class InputSystem : IDisposable
                 {
                     Type = EventType.Digital,
                     Device = Keyboard,
-                    Timestamp = Time.GetTicksUsec(),
+                    Timestamp = CurrentTime,
                     ControlIndex = (int)KeyCodeConverter.ToCode(key.PhysicalKeycode, key.Location),
                     Data1 = key.Pressed ? 1.0F : 0.0F
                 });
@@ -419,7 +421,7 @@ public sealed class InputSystem : IDisposable
                 {
                     Type = EventType.Release,
                     Device = device,
-                    Timestamp = Time.GetTicksUsec()
+                    Timestamp = CurrentTime
                 });
             }
         }
